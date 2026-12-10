@@ -15,7 +15,11 @@ export const SERVICES = [
   "android", "ios",
 ];
 
-const NUMBER_WORDS = ["one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "single", "double"];
+// Number words count as the same fact as their digits: “four” = “4”.
+const NUMBER_VALUES: Record<string, string> = {
+  one: "1", two: "2", three: "3", four: "4", five: "5", six: "6", seven: "7", eight: "8", nine: "9", ten: "10",
+  single: "1", double: "2", twelve: "12", fifteen: "15", twenty: "20", thirty: "30",
+};
 const MONTH_WORDS = ["january", "february", "march", "april", "june", "july", "august", "september", "october", "november", "december", "jan", "feb", "mar", "apr", "jun", "jul", "aug", "sep", "sept", "oct", "nov", "dec"];
 const DAY_WORDS = ["monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday", "tomorrow", "today"];
 
@@ -26,7 +30,8 @@ export function factTokens(text: string): string[] {
   const out = new Set<string>();
   for (const m of n.match(/\d+/g) ?? []) out.add(m);
   for (const w of words) {
-    if (NUMBER_WORDS.includes(w) || MONTH_WORDS.includes(w) || DAY_WORDS.includes(w)) out.add(w);
+    if (NUMBER_VALUES[w]) out.add(NUMBER_VALUES[w]);
+    else if (MONTH_WORDS.includes(w) || DAY_WORDS.includes(w)) out.add(w);
   }
   for (const s of SERVICES) {
     if (new RegExp(`(^| )${s}( |$)`).test(n)) out.add(s);
@@ -37,7 +42,8 @@ export function factTokens(text: string): string[] {
 /** Facts in the title that don't appear in the quotes. */
 export function addedFacts(title: string, quotes: string[]): string[] {
   const q = normaliseString(quotes.join(" "));
-  return factTokens(title).filter((t) => !new RegExp(`(^| )${t}( |$)`).test(q) && !q.includes(t));
+  const inQuote = new Set(factTokens(quotes.join(" ")));
+  return factTokens(title).filter((t) => !inQuote.has(t) && !new RegExp(`(^| )${t}( |$)`).test(q) && !q.includes(t));
 }
 
 /**

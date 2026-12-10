@@ -2,7 +2,7 @@
 // Every website brief needs an answer to these 12 decisions. If the request
 // doesn't settle one, our code (not the AI) marks it Missing.
 
-import type { DecisionId, Tier } from "./types";
+import type { DecisionId, Item, Tier } from "./types";
 
 export interface DecisionDef {
   id: DecisionId;
@@ -151,3 +151,21 @@ export const CHECKLIST: DecisionDef[] = [
 export const CHECKLIST_BY_ID: Record<DecisionId, DecisionDef> = Object.fromEntries(
   CHECKLIST.map((d) => [d.id, d]),
 ) as Record<DecisionId, DecisionDef>;
+
+/** “site” or “app”, from the confirmed deliverable, so questions don’t ask an app client about “the site”. */
+export function projectNoun(items: Item[]): "site" | "app" {
+  const d = items.find((i) => i.decision === "deliverable" && i.label === "confirmed");
+  if (!d) return "site";
+  const t = `${d.title} ${d.quotes.join(" ")}`;
+  return /\b(app|application)\b/i.test(t) && !/\b(web ?site|landing page|web app|webapp)\b/i.test(t) ? "app" : "site";
+}
+
+/** Swap “the site/website” for “the app” when the project is an app. */
+export function forNoun(text: string, noun: "site" | "app"): string {
+  if (noun === "site") return text;
+  return text
+    .replace(/\bthe (web)?site\b/g, "the app")
+    .replace(/\bwebsite\b/g, "app")
+    .replace(/\bpages\b/g, "screens")
+    .replace(/\bvisitors\b/g, "users");
+}

@@ -67,7 +67,11 @@ export const VAGUE: VagueDef[] = [
     reason: "Uncertain wording. It could mean more than one thing.",
   },
   {
-    terms: ["scalable", "secure", "high quality", "top quality", "best quality", "proper"],
+    terms: [
+      "scalable", "secure", "high quality", "top quality", "best quality", "proper",
+      "fully functional", "fully working", "fully functioning", "full-fledged", "full fledged",
+      "end to end", "end-to-end", "complete solution", "production ready", "production-ready",
+    ],
     decision: "done",
     reason: "A quality word with nothing measurable attached.",
   },
@@ -105,11 +109,38 @@ export interface VagueResult extends VagueHit {
   kind?: "cheap" | "rush";
 }
 
+/**
+ * A very short timeline: any number of hours, “today/tonight”, or up to 3 days.
+ * It is a real time limit, but far too short for most projects, so we treat it
+ * as Unclear and ask what must be ready by then.
+ */
+const NUM = "\\d+|a few|a couple of|couple of|few|an?|one|two|three|four|five|six|seven|eight|nine|ten|twelve";
+export const SHORT_TIME_RE = new RegExp(
+  [
+    String.raw`\b(?:(?:within|in|under|in the next|next)\s+)?(?:${NUM})\s+(?:hours?|hrs?)\b`,
+    String.raw`\b(?:by|before)\s+(?:today|tonight|tomorrow|end of (?:the )?day|eod)\b|\btoday itself\b`,
+    String.raw`\b(?:within|in|under)\s+(?:1|2|3|a|one|two|three|a couple of)\s+days?\b`,
+  ].join("|"),
+  "gi",
+);
+// “food delivered within 2 hours” is a feature, not the project deadline.
+const SERVICE_TIME_BEFORE = /\b(deliver(ed|s|ing)?|ship(ped|s|ping)?|respond(ed|s)?|reply|replies|arrive[sd]?|reach(es)?|open|opens|closes?|ready to eat)\b[\w\s]{0,15}$/i;
+const SHORT_REASON = "That is very little time for this kind of project. Check what must be ready by then: a first demo, or the full product?";
+
 /** Find vague words. Skips a word if its sentence also gives something measurable. */
 export function findVague(text: string): VagueResult[] {
   const sentences = splitSentences(text);
   const taken: Array<[number, number]> = [];
   const hits: VagueResult[] = [];
+  // Very short timelines count as rush, even though they contain a number.
+  for (const m of text.matchAll(SHORT_TIME_RE)) {
+    const start = m.index!;
+    const end = start + m[0].length;
+    if (SERVICE_TIME_BEFORE.test(text.slice(Math.max(0, start - 30), start))) continue;
+    if (taken.some(([s, e]) => start < e && end > s)) continue;
+    taken.push([start, end]);
+    hits.push({ start, end, text: m[0], reason: SHORT_REASON, decision: "deadline", kind: "rush" });
+  }
   for (const { term, def } of VAGUE_INDEX) {
     const re = new RegExp(`(?<![\\p{L}\\p{N}])${escapeRe(term)}(?![\\p{L}\\p{N}])`, "giu");
     let m: RegExpExecArray | null;
@@ -125,6 +156,8 @@ export function findVague(text: string): VagueResult[] {
   }
   return hits.sort((a, b) => a.start - b.start);
 }
+
+export const isShortTime = (s: string) => new RegExp(SHORT_TIME_RE.source, "i").test(s);
 
 /**
  * Remove vague words from a Confirmed item's title, so the brief never shows

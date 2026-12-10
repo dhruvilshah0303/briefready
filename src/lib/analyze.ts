@@ -136,7 +136,7 @@ export async function analyze(raw: string, opts: AnalyzeOptions): Promise<Analys
       model = used;
       if (result.projectType !== "website") {
         warnings.push(
-          `This looks like a ${result.projectType} project. Our checklist is built for websites, so some questions may not fit yet.`,
+          `This looks like ${/^[aeiou]/i.test(result.projectType) ? "an" : "a"} ${result.projectType} project. Our checklist is built for websites, so some questions may not fit yet.`,
         );
       }
       for (const s of result.items) {
@@ -182,7 +182,9 @@ export async function analyze(raw: string, opts: AnalyzeOptions): Promise<Analys
   // Add explicit facts (dates, money, page counts) the AI didn't confirm.
   for (const f of factItems(request)) {
     const covered = items.some((i) => i.decision === f.decision && i.label === "confirmed");
-    if (!covered) items.push(f);
+    // “in 2 days” is a real number, but far too short: the vague check flags it instead.
+    const flagged = vague.some((v) => v.decision === f.decision && overlaps(v, f.spans[0]));
+    if (!covered && !flagged) items.push(f);
   }
   // Add vague words not already flagged on the same topic. (An Unclear item on a
   // different topic that happens to cover the same sentence must not hide it:

@@ -67,6 +67,7 @@ export async function analyzeReply(
   // Explicit dates, amounts and page counts in the reply.
   for (const f of findFacts(reply)) {
     if (!keep(f.decision) || items.some((i) => i.decision === f.decision && i.label === "confirmed")) continue;
+    if (vague.some((v) => v.decision === f.decision && v.start < f.end && v.end > f.start)) continue;
     items.push({
       id: makeId("r"),
       decision: f.decision,

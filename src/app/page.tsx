@@ -310,7 +310,7 @@ export default function Home() {
               [
                 ["review", `Review`],
                 ["brief", "Brief"],
-                ["questions", `Questions (${Math.min(5, questions.length)})`],
+                ["questions", `Questions (${questions.length})`],
                 ["reply", d.replies.length ? `Client reply (${d.replies.length})` : "Client reply ↺"],
               ] as Array<[Tab, string]>
             ).map(([t, label]) => (

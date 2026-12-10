@@ -2,7 +2,7 @@
 // Decides, with plain code, which checklist decisions are settled, unclear
 // or missing. The AI is never asked "what's missing?".
 
-import { CHECKLIST } from "./checklist";
+import { CHECKLIST, forNoun, projectNoun } from "./checklist";
 import type { DecisionState, Item } from "./types";
 import type { VagueResult } from "./rules";
 import { makeId } from "./text";
@@ -22,6 +22,7 @@ export function decisionStates(items: Item[]): DecisionState[] {
 /** One Missing item for every checklist decision nothing in the request covers. */
 export function missingItems(items: Item[]): Item[] {
   const states = decisionStates(items);
+  const noun = projectNoun(items);
   return states
     .filter((s) => s.status === "missing")
     .map((s) => {
@@ -31,7 +32,7 @@ export function missingItems(items: Item[]): Item[] {
         decision: s.id,
         title: def.title,
         label: "missing" as const,
-        reason: def.why,
+        reason: forNoun(def.why, noun),
         quotes: [],
         spans: [],
         verified: false,

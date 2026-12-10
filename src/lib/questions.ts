@@ -1,7 +1,8 @@
 // Turns open decisions into a short, ranked list of questions.
 // Questions are written by templates (our code), not by the AI.
 
-import { CHECKLIST, CHECKLIST_BY_ID } from "./checklist";
+import { CHECKLIST, CHECKLIST_BY_ID, forNoun, projectNoun } from "./checklist";
+import { isShortTime } from "./rules";
 import type { DecisionState, Item, Question } from "./types";
 
 export const SHOW_FIRST = 5;
@@ -18,6 +19,7 @@ function quoteList(items: Item[]): string | null {
 
 export function buildQuestions(items: Item[], states: DecisionState[]): Question[] {
   const qs: Question[] = [];
+  const noun = projectNoun(items);
   const tension = items.find((i) => i.tension && i.label === "unclear");
   if (tension) {
     const featureQuote = items
@@ -39,7 +41,15 @@ export function buildQuestions(items: Item[], states: DecisionState[]): Question
     const def = CHECKLIST_BY_ID[s.id];
     const related = items.filter((i) => s.itemIds.includes(i.id) && i.label === "unclear" && !i.tension);
     const quoted = related.length ? quoteList(related) : null;
-    const text = quoted ? def.askUnclear.replace("{q}", quoted) : def.ask;
+    const short = s.id === "deadline" && related.some((i) => i.quotes.some(isShortTime));
+    const text = forNoun(
+      short && quoted
+        ? `You mentioned ${quoted}. That is very little time. What must be ready by then (a first demo, or the full ${noun}), and by what date do you need everything?`
+        : quoted
+          ? def.askUnclear.replace("{q}", quoted)
+          : def.ask,
+      noun,
+    );
     // budget question already covered by the tension question? keep both, but tension first
     qs.push({ id: `q-${s.id}`, decision: s.id, tier: def.tier, text, examples: def.examples });
   }

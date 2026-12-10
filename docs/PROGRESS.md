@@ -59,6 +59,8 @@
 - **Deadline hidden by the budget.** In rule-only mode, “Budget is low and we need it urgently before Diwali” showed the deadline as *Missing*: the Budget item covered the whole sentence and hid “urgently”. A vague word is now only hidden by a specific item on the *same* topic.
 - **Clash check missed everyday wording.** “Budget is low” wasn’t in our tight-budget list, so the budget-vs-deadline clash never fired, even in AI mode. Added “budget is low”, “low cost”, “minimum budget”, “budget kam” and similar. This exact message is now a test.
 
+- **First client test** (details in `docs/USER_TESTING.md`): a cloud-kitchen app request exposed four problems — “four” vs “4” treated as an added fact, a 4-hour deadline treated as normal, “fully functional” not flagged, and “site” wording for an app. All four fixed; the request is now a test.
+
 ## Next (Round 3)
 
 - Improvement ③ polish: highlight answered words in the reply, undo a reply, test on real client replies.
