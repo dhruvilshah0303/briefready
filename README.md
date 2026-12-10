@@ -1,5 +1,7 @@
 # BriefReady
 
+[![CI](https://github.com/dhruvilshah0303/briefready/actions/workflows/ci.yml/badge.svg)](https://github.com/dhruvilshah0303/briefready/actions/workflows/ci.yml)
+
 **Paste a client’s message. See what they actually asked for, what’s still vague, and what nobody has decided yet.**
 
 BriefReady turns one vague project request (like *“Build a modern website quickly”*) into an honest, editable draft brief. Every point is labelled **✓ Confirmed**, **? Unclear** or **○ Missing**, Confirmed and Unclear items quote the client’s exact words, and the open decisions become a short, ranked list of questions to send to the client.
@@ -26,6 +28,9 @@ Our one rule: **quote it or ask it.** If a detail can’t be quoted from the cli
 4. **Fix anything:** change a label, edit or delete an item, or add your own. Your changes are tagged *added by you*.
 5. **Brief:** built only from Confirmed items. Everything else says *To be confirmed*. Edit any field, tick the checklist, copy it, download it as Markdown or print it.
 6. **Questions:** the top 5 questions, most important first (3 more on tap), each with grey example answers. Copy them as one message.
+7. **Client reply ↺:** when the client answers, paste the reply. Answers are checked against the reply text, answered decisions turn ✓ settled, the brief fills in with *from client reply* tags, and a *What changed* box shows the difference.
+
+**See the quote check working:** under the request, *How we checked this* shows how many AI suggestions were verified or moved to Unclear. Click **🧪 Try to fool the quote check** to claim something the client never said and watch it get caught.
 
 Drafts are saved only in your browser.
 
@@ -41,10 +46,11 @@ Drafts are saved only in your browser.
 | F6 | Top 5 ranked questions (+3 more), example answers, copy as a message | ✅ |
 | F7 | Copy, Markdown download, print / save as PDF | ✅ |
 | F8 | Clash check (tight budget vs rush deadline or many features) | ✅ |
-| ① | **Quote Verification Guard**: nothing is Confirmed unless its quote is found in the request | ✅ |
+| ① | **Quote Verification Guard**: nothing is Confirmed unless its quote is found in the request. Visible in the *How we checked this* panel, with a live “try to fool it” tester | ✅ |
 | ② | **Decision Coverage Map**: 12-point website checklist decides what’s Missing | ✅ |
-| ③ | **Client-Reply Round Trip**: paste the client’s answer, brief updates | Planned for Round 3 |
+| ③ | **Client-Reply Round Trip** (simple version): paste the client’s answer, answers are quote-checked against the reply, brief updates, *What changed* view | ✅ ahead of plan (polish in Round 3) |
 | — | Rule-only fallback when the AI is unavailable | ✅ |
+| — | Deliverable rule: if the AI forgets “website”/“app”, our rule adds it | ✅ |
 
 ## How it works (short version)
 
@@ -71,10 +77,12 @@ npm run dev                    # http://localhost:3000
 Without a key the app still works in **rule-only mode** (vague words, dates, amounts, checklist), and shows a “Limited analysis” notice.
 
 ```bash
-npm test        # 20 unit tests for the engine
+npm test        # 25 unit tests for the engine and the reply round trip
 npm run eval    # runs every sample; fails if any Confirmed item lacks a verified quote
 npm run build   # production build
 ```
+
+All four checks (type check, tests, evaluation, build) run automatically on every push with GitHub Actions; see the CI badge at the top.
 
 ## Deploy (Vercel)
 

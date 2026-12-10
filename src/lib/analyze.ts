@@ -44,24 +44,29 @@ function factItems(request: string): Item[] {
   }));
 }
 
+/** The main thing to build ("website", "app", "logo"...), found by a plain rule. */
+function deliverableItem(request: string): Item | null {
+  const d = DELIVERABLE_RE.exec(request);
+  if (!d) return null;
+  const word = d[0];
+  return {
+    id: makeId("d"),
+    decision: "deliverable",
+    title: word.charAt(0).toUpperCase() + word.slice(1).toLowerCase(),
+    label: "confirmed",
+    reason: "The request names what should be built.",
+    quotes: [word],
+    spans: [{ start: d.index, end: d.index + word.length, text: word }],
+    verified: true,
+    source: "rules",
+  };
+}
+
 /** Rule-only items for when the AI isn't available. */
 function ruleOnlyItems(request: string): Item[] {
   const items: Item[] = [];
-  const d = DELIVERABLE_RE.exec(request);
-  if (d) {
-    const word = d[0];
-    items.push({
-      id: makeId("d"),
-      decision: "deliverable",
-      title: word.charAt(0).toUpperCase() + word.slice(1).toLowerCase(),
-      label: "confirmed",
-      reason: "The request names what should be built.",
-      quotes: [word],
-      spans: [{ start: d.index, end: d.index + word.length, text: word }],
-      verified: true,
-      source: "rules",
-    });
-  }
+  const d = deliverableItem(request);
+  if (d) items.push(d);
   for (const def of CHECKLIST) {
     const re = new RegExp(def.keywords.source, def.keywords.flags.replace("g", "") + "g");
     for (const s of findMentions(request, def.keywords)) {
@@ -121,6 +126,8 @@ export async function analyze(raw: string, opts: AnalyzeOptions): Promise<Analys
   let model: string | null = null;
   let items: Item[] = [];
   let downgraded = 0;
+  let aiSuggested = 0;
+  let verifiedQuotes = 0;
 
   if (opts.extractor) {
     try {
@@ -145,6 +152,8 @@ export async function analyze(raw: string, opts: AnalyzeOptions): Promise<Analys
           source: "request",
         };
         const v = verifyItem(suggested, request, vague);
+        aiSuggested++;
+        if (v.item.verified) verifiedQuotes++;
         if (v.downgraded) downgraded++;
         items.push(v.item);
       }
@@ -158,6 +167,12 @@ export async function analyze(raw: string, opts: AnalyzeOptions): Promise<Analys
   }
 
   if (mode === "rules") items = ruleOnlyItems(request);
+
+  // If the AI forgot the main deliverable ("website", "app"...), our own rule adds it.
+  if (!items.some((i) => i.decision === "deliverable")) {
+    const d = deliverableItem(request);
+    if (d) items.push(d);
+  }
 
   // Add explicit facts (dates, money, page counts) the AI didn't confirm.
   for (const f of factItems(request)) {
@@ -200,6 +215,6 @@ export async function analyze(raw: string, opts: AnalyzeOptions): Promise<Analys
     brief: r.brief,
     vague: vague.map(({ kind: _k, ...v }) => v),
     warnings,
-    stats: { ...r.counts, downgraded, ms: Date.now() - t0 },
+    stats: { ...r.counts, aiSuggested, verifiedQuotes, downgraded, ms: Date.now() - t0 },
   };
 }

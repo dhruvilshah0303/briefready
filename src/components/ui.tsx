@@ -43,12 +43,15 @@ const SOURCE_TEXT: Record<Source, string> = {
   request: "from the request",
   rules: "from the request (rule check)",
   checklist: "checklist",
+  reply: "from client reply",
   user: "added by you",
 };
 
 export function SourceTag({ source }: { source: Source }) {
   return (
-    <span className={`text-[11px] ${source === "user" ? "font-bold text-orange" : "text-muted"}`}>{SOURCE_TEXT[source]}</span>
+    <span className={`text-[11px] ${source === "user" ? "font-bold text-orange" : source === "reply" ? "font-bold text-teal" : "text-muted"}`}>
+      {SOURCE_TEXT[source]}
+    </span>
   );
 }
 

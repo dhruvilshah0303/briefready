@@ -19,7 +19,7 @@ export const AiResultSchema = z.object({
 export type AiResult = z.infer<typeof AiResultSchema>;
 
 /** Anything that can turn a request into suggested items. Lets tests use a fake. */
-export type Extractor = (request: string) => Promise<{ result: AiResult; model: string }>;
+export type Extractor = (request: string, context?: string) => Promise<{ result: AiResult; model: string }>;
 
 export const SYSTEM_PROMPT = `You review a client's project request for a freelancer.
 Your only job is to list what the request ACTUALLY says. You never invent details.
@@ -36,6 +36,7 @@ Rules:
 - "decision" is the topic: goal (who the client is / what the site is for), pages, features, content (who provides text/photos/logo), design, deadline, budget, hosting (domain/hosting), services (payments, social media, WhatsApp, maps...), signoff (who approves), done (definition of done), support (after launch), deliverable (the main thing to build, e.g. "website", "logo").
 - "reason" is one short sentence explaining the label.
 - projectType: website, app, design or other.
+- If a <questions> block is given, the <request> text is the client's REPLY to those questions. Use the questions only to understand the reply. Quotes must still be copied only from the <request> text.
 Return JSON only.`;
 
 // Gemini structured-output schema (OpenAPI subset).
@@ -70,7 +71,7 @@ export class AiError extends Error {
   }
 }
 
-async function callGemini(request: string, model: string, apiKey: string, timeoutMs: number): Promise<AiResult> {
+async function callGemini(request: string, model: string, apiKey: string, timeoutMs: number, context?: string): Promise<AiResult> {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), timeoutMs);
   try {
@@ -80,7 +81,12 @@ async function callGemini(request: string, model: string, apiKey: string, timeou
       headers: { "Content-Type": "application/json", "x-goog-api-key": apiKey },
       body: JSON.stringify({
         systemInstruction: { parts: [{ text: SYSTEM_PROMPT }] },
-        contents: [{ role: "user", parts: [{ text: `<request>\n${request}\n</request>` }] }],
+        contents: [
+          {
+            role: "user",
+            parts: [{ text: `${context ? `<questions>\n${context}\n</questions>\n` : ""}<request>\n${request}\n</request>` }],
+          },
+        ],
         generationConfig: {
           // Gemini 3 models are tuned for their default temperature; set GEMINI_TEMPERATURE to override.
           ...(process.env.GEMINI_TEMPERATURE ? { temperature: Number(process.env.GEMINI_TEMPERATURE) } : {}),
@@ -127,13 +133,13 @@ export function geminiExtractorFromEnv(): Extractor | null {
   const models = [process.env.GEMINI_MODEL || "gemini-3.5-flash-lite", process.env.GEMINI_FALLBACK_MODEL || "gemini-3.8-flash"];
   const timeoutMs = Number(process.env.GEMINI_TIMEOUT_MS || 12000);
 
-  return async (request: string) => {
+  return async (request: string, context?: string) => {
     let lastError: unknown;
     for (const [i, model] of models.entries()) {
       const attempts = i === 0 ? 2 : 1; // retry the main model once, then try the fallback once
       for (let attempt = 0; attempt < attempts; attempt++) {
         try {
-          return { result: await callGemini(request, model, apiKey, timeoutMs), model };
+          return { result: await callGemini(request, model, apiKey, timeoutMs, context), model };
         } catch (e) {
           lastError = e;
           // Busy model: don't wait on it again, move straight to the next model.

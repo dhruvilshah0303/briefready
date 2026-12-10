@@ -22,7 +22,7 @@
 | Should have | Status |
 |---|---|
 | Checklist ② | ✅ (ahead of schedule) |
-| Round Trip ③ (simple version) | Round 3, as planned |
+| Round Trip ③ (simple version) | ✅ Built in Round 2, ahead of plan. Round 3 adds polish and real-reply testing. |
 | Fallback mode | ✅ (ahead of schedule: planned for Round 3) |
 
 ## Changes from the plan, and why
@@ -40,8 +40,15 @@
 - The AI filed “show our menu” as a *page*, which wrongly marked Pages as settled. We made the prompt say that showing information is a feature, and pages only count when the client names them.
 - Reworded the clash question so it quotes the client’s feature request.
 
+## Improvements after reviewing our own build
+
+- **Made Improvement ① visible.** Before, judges would only see the quote check if the AI happened to invent something. Now a *How we checked this* panel shows AI suggestions vs verified vs downgraded, and a *Try to fool the quote check* tester lets anyone test it live.
+- **Built a simple Improvement ③** (planned for Round 3): paste the client’s reply → quote-checked against the reply → decisions update → *What changed* view.
+- **Deliverable rule:** in one live run the AI didn’t return “website” as the deliverable, so the brief said “To be confirmed”. A plain rule now adds it when the AI forgets.
+- **CI:** GitHub Actions runs type check, tests, evaluation and build on every push.
+
 ## Next (Round 3)
 
-- Improvement ③: Client-Reply Round Trip (paste the reply → items become Confirmed with “source: client reply”).
+- Improvement ③ polish: highlight answered words in the reply, undo a reply, test on real client replies.
 - Fixes from user testing.
 - Re-run evaluation on real anonymised requests from our survey and report every miss.

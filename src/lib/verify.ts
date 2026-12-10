@@ -81,6 +81,7 @@ export function verifyItem(item: Item, request: string, vague: VagueResult[]): V
       ...next,
       label: "unclear",
       reason: "Couldn’t find these exact words in the request, so this can’t be treated as confirmed.",
+      downgraded: wasConfirmed,
     };
     return { item: next, downgraded: wasConfirmed };
   }
@@ -92,6 +93,7 @@ export function verifyItem(item: Item, request: string, vague: VagueResult[]): V
         ...next,
         label: "unclear",
         reason: `Adds a detail the client didn’t write (${added.join(", ")}).`,
+        downgraded: true,
       };
       return { item: next, downgraded: true };
     }
@@ -100,7 +102,7 @@ export function verifyItem(item: Item, request: string, vague: VagueResult[]): V
       (v) => v.decision === next.decision && spans.some((s) => v.start < s.end && v.end > s.start),
     );
     if (hit) {
-      next = { ...next, label: "unclear", reason: `“${hit.text}”: ${hit.reason}` };
+      next = { ...next, label: "unclear", reason: `“${hit.text}”: ${hit.reason}`, downgraded: true };
       return { item: next, downgraded: true };
     }
   }

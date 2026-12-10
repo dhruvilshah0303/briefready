@@ -59,7 +59,11 @@ Matching ignores capital letters, curly vs straight quotes, punctuation and extr
 | `src/lib/coverage.ts` | Decision status (settled / unclear / missing), Missing items, clash check. |
 | `src/lib/questions.ts` | Builds and ranks questions; formats them as a message. |
 | `src/lib/brief.ts` | Fills the brief template from Confirmed items only; Markdown export. |
-| `src/lib/analyze.ts` | Runs the whole pipeline; `recompute()` is reused in the browser after user edits. |
+| `src/lib/analyze.ts` | Runs the whole pipeline; `recompute()` is reused in the browser after user edits. Adds the deliverable by rule if the AI leaves it out. |
+| `src/lib/reply.ts` | **Improvement ③**: runs the client’s reply through the same AI step and quote check (against the *reply* text), plus rule checks. Items are tagged `source: "reply"`. |
+| `src/app/api/reply/route.ts` | Reply endpoint: input checks, rate limit, calls `analyzeReply()`. |
+| `src/components/ChecksPanel.tsx` | Makes Improvement ① visible: AI suggestions vs verified vs downgraded, and a live “try to fool the quote check” tester that runs `verifyItem()` in the browser. |
+| `src/components/ReplyTab.tsx` | Paste a reply, see *What changed* (decision status before → after). |
 | `src/app/api/analyze/route.ts` | Input checks, rate limit, calls `analyze()`. Never logs the request text. |
 | `src/app/page.tsx` + `src/components/*` | The UI: paste screen, highlighted request, Review / Brief / Questions tabs. |
 
@@ -79,8 +83,21 @@ Matching ignores capital letters, curly vs straight quotes, punctuation and extr
 | **No database, no login** | Nothing to secure or leak on our side; drafts stay in the browser. Fits “no integrations required”. |
 | **`recompute()` shared by server and browser** | After a user edits an item, the browser recalculates the checklist, questions and brief with exactly the same code as the server. |
 
+## Client-Reply Round Trip (③)
+
+```
+Reply + the open questions (as context)
+  → AI step (quotes must come from the reply)
+  → Quote check against the REPLY text
+  → explicit dates / amounts / page counts in the reply (rules)
+  → only open decisions are updated → recompute() → What changed
+```
+
+A quote copied from the *original request* can’t confirm anything in a reply, because it isn’t in the reply text (tested).
+
 ## Reliability
 
-- **20 unit tests** (`tests/engine.test.ts`) cover quote matching, multi-piece quotes, partial-word rejection, added-fact detection, vague words (incl. Hinglish), the clash check, rule-only fallback, prompt injection and the brief never containing invented details.
+- **CI:** GitHub Actions runs the type check, tests, evaluation and production build on every push.
+- **25 unit tests** (`tests/engine.test.ts`) cover quote matching, multi-piece quotes, partial-word rejection, added-fact detection, vague words (incl. Hinglish), the clash check, rule-only fallback, prompt injection, the brief never containing invented details, the reply round trip, downgrade tracking and the deliverable rule.
 - **Evaluation script** (`npm run eval`) runs every sample and fails if any Confirmed item lacks a verified quote. Current result: **0**.
 - **Timeouts and fallbacks:** 12 s per AI call. If the main model is busy (HTTP 429/503) we go straight to the fallback model; other errors get one retry. If both fail, rule-only mode.

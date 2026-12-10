@@ -8,6 +8,7 @@ export type Source =
   | "request" // found by the AI and verified against the request
   | "rules" // found by our own rule checks
   | "checklist" // a checklist decision nothing in the request covers
+  | "reply" // found in the client's reply and verified against the reply (Improvement ③)
   | "user"; // added or changed by the user
 
 export const DECISION_IDS = [
@@ -47,6 +48,7 @@ export interface Item {
   source: Source;
   edited?: boolean; // the user changed this item
   tension?: boolean; // created by the clash check
+  downgraded?: boolean; // the AI said Confirmed, our checks moved it to Unclear (Improvement ①)
 }
 
 export type DecisionStatus = "settled" | "unclear" | "missing";
@@ -102,6 +104,8 @@ export interface Analysis {
     unclear: number;
     missing: number;
     settledDecisions: number;
+    aiSuggested: number; // items the AI suggested (0 in rule-only mode)
+    verifiedQuotes: number; // AI suggestions whose quote was found in the request
     downgraded: number; // AI items our checks moved from Confirmed to Unclear
     ms: number;
   };

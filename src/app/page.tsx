@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import type { Analysis, Item, Question } from "@/lib/types";
+import type { Analysis, DecisionState, Item, Question } from "@/lib/types";
+import type { ReplyAnalysis } from "@/lib/reply";
 import { recompute } from "@/lib/analyze";
 import { briefMarkdown } from "@/lib/brief";
 import { questionsMessage } from "@/lib/questions";
@@ -11,6 +12,8 @@ import { RequestView } from "@/components/RequestView";
 import { ReviewTab } from "@/components/ReviewTab";
 import { BriefTab, type CheckItem } from "@/components/BriefTab";
 import { QuestionsTab } from "@/components/QuestionsTab";
+import { ChecksPanel } from "@/components/ChecksPanel";
+import { ReplyTab, type Change } from "@/components/ReplyTab";
 import { Button } from "@/components/ui";
 
 const STORAGE_KEY = "briefready:draft:v1";
@@ -23,11 +26,35 @@ interface Draft {
   overrides: Record<string, string>;
   checked: Record<string, boolean>;
   userChecks: CheckItem[];
+  replies: string[];
+  changes: Change[] | null;
 }
 
-const EMPTY: Draft = { text: "", analysis: null, items: [], customQuestions: null, overrides: {}, checked: {}, userChecks: [] };
+const EMPTY: Draft = {
+  text: "",
+  analysis: null,
+  items: [],
+  customQuestions: null,
+  overrides: {},
+  checked: {},
+  userChecks: [],
+  replies: [],
+  changes: null,
+};
 
-type Tab = "review" | "brief" | "questions";
+type Tab = "review" | "brief" | "questions" | "reply";
+
+/** Which checklist decisions changed status between two states (for the "What changed" view). */
+function diffDecisions(before: DecisionState[], after: DecisionState[], items: Item[]): Change[] {
+  const changes: Change[] = [];
+  for (const a of after) {
+    const b = before.find((x) => x.id === a.id);
+    if (!b || b.status === a.status) continue;
+    const quote = items.find((i) => a.itemIds.includes(i.id) && i.source === "reply" && i.quotes[0])?.quotes[0];
+    changes.push({ title: a.title, from: b.status, to: a.status, quote });
+  }
+  return changes;
+}
 
 export default function Home() {
   const [d, setD] = useState<Draft>(EMPTY);
@@ -38,6 +65,8 @@ export default function Home() {
   const [selected, setSelected] = useState<string | null>(null);
   const [toast, setToast] = useState<string | null>(null);
   const [aiOn, setAiOn] = useState<boolean | null>(null);
+  const [replyLoading, setReplyLoading] = useState(false);
+  const [replyError, setReplyError] = useState<string | null>(null);
 
   // Load the saved draft (this browser only).
   useEffect(() => {
@@ -88,13 +117,39 @@ export default function Home() {
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || "Something went wrong.");
       const a = data as Analysis;
-      setD((p) => ({ ...p, analysis: a, items: a.items, customQuestions: null, overrides: {}, checked: {}, userChecks: [] }));
+      setD((p) => ({ ...EMPTY, text: p.text, analysis: a, items: a.items }));
       setTab("review");
       setSelected(null);
     } catch (e) {
       setError(e instanceof Error ? e.message : "Something went wrong.");
     } finally {
       setLoading(false);
+    }
+  }
+
+  async function sendReply(reply: string) {
+    if (!live) return;
+    setReplyError(null);
+    setReplyLoading(true);
+    try {
+      const open = live.decisions.filter((x) => x.status !== "settled").map((x) => x.id);
+      const res = await fetch("/api/reply", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ reply, open, questions: questions.slice(0, 8).map((q) => q.text) }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || "Something went wrong.");
+      const r = data as ReplyAnalysis;
+      const nextItems = [...d.items, ...r.items];
+      const after = recompute(d.analysis!.request, nextItems);
+      const changes = diffDecisions(live.decisions, after.decisions, after.items);
+      setD((p) => ({ ...p, items: nextItems, replies: [...p.replies, r.reply], changes, customQuestions: null }));
+      if (r.warnings.length) setToast(r.warnings[0]);
+    } catch (e) {
+      setReplyError(e instanceof Error ? e.message : "Something went wrong.");
+    } finally {
+      setReplyLoading(false);
     }
   }
 
@@ -201,12 +256,26 @@ export default function Home() {
       ))}
 
       <div className="mt-4 grid gap-4 lg:grid-cols-[2fr_3fr]">
-        <section className="no-print h-fit rounded-xl border border-line bg-white p-4 lg:sticky lg:top-4" aria-label="Original request">
+        <section className="no-print h-fit rounded-xl border border-line bg-white p-4" aria-label="Original request">
           <h2 className="mb-2 text-xs font-bold uppercase tracking-wider text-muted">Original request (read-only)</h2>
-          <RequestView text={a.request} items={d.items} selected={selected} onSelect={(id) => { setSelected(id); setTab("review"); }} />
+          <RequestView
+            text={a.request}
+            items={d.items.filter((i) => i.source !== "reply")}
+            selected={selected}
+            onSelect={(id) => {
+              setSelected(id);
+              setTab("review");
+            }}
+          />
           <p className="mt-3 text-xs text-muted">
             <mark className="hl-confirmed">green</mark> = confirmed, <mark className="hl-unclear">yellow</mark> = unclear. Click a phrase to see its item.
           </p>
+          {d.replies.length > 0 && (
+            <p className="mt-2 text-xs font-semibold text-teal">
+              + {d.replies.length} client {d.replies.length === 1 ? "reply" : "replies"} (see the Client reply tab)
+            </p>
+          )}
+          <ChecksPanel analysis={a} items={live?.items ?? d.items} />
         </section>
 
         <section aria-label="Review">
@@ -216,6 +285,7 @@ export default function Home() {
                 ["review", `Review`],
                 ["brief", "Brief"],
                 ["questions", `Questions (${Math.min(5, questions.length)})`],
+                ["reply", d.replies.length ? `Client reply (${d.replies.length})` : "Client reply ↺"],
               ] as Array<[Tab, string]>
             ).map(([t, label]) => (
               <button
@@ -277,6 +347,16 @@ export default function Home() {
                 link.click();
                 URL.revokeObjectURL(url);
               }}
+            />
+          )}
+          {tab === "reply" && (
+            <ReplyTab
+              questions={questions}
+              replies={d.replies}
+              changes={d.changes}
+              loading={replyLoading}
+              error={replyError}
+              onSubmit={sendReply}
             />
           )}
           {tab === "questions" && (
