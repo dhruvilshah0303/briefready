@@ -98,7 +98,7 @@ A quote copied from the *original request* can’t confirm anything in a reply, 
 ## Reliability
 
 - **CI:** GitHub Actions runs the type check, tests, evaluation and production build on every push.
-- **30 unit tests** (`tests/engine.test.ts`) cover quote matching, multi-piece quotes, partial-word rejection, added-fact detection, vague words (incl. Hinglish), the clash check, rule-only fallback, prompt injection, the brief never containing invented details, the reply round trip, downgrade tracking and the deliverable rule.
+- **31 unit tests** (`tests/engine.test.ts`) cover quote matching, multi-piece quotes, partial-word rejection, added-fact detection, vague words (incl. Hinglish), the clash check, rule-only fallback, prompt injection, the brief never containing invented details, the reply round trip, downgrade tracking and the deliverable rule.
 - **Real AI output as a test:** `fixtures/live-gemini-bakery.json` holds Gemini’s actual suggestions recorded from the live site. `tests/live-fixture.test.ts` replays them through our checks, so a future change can’t silently break what works with the real model.
 - **Evaluation script** (`npm run eval`) runs every sample and fails if any Confirmed item lacks a verified quote. Current result: **0**.
 - **Timeouts and fallbacks:** 12 s per AI call. If the main model is busy (HTTP 429/503) we go straight to the fallback model; other errors get one retry. If both fail, rule-only mode.

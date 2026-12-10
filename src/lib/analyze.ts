@@ -184,10 +184,16 @@ export async function analyze(raw: string, opts: AnalyzeOptions): Promise<Analys
     const covered = items.some((i) => i.decision === f.decision && i.label === "confirmed");
     if (!covered) items.push(f);
   }
-  // Add vague words the AI didn't already flag (same topic, overlapping words).
+  // Add vague words not already flagged on the same topic. (An Unclear item on a
+  // different topic that happens to cover the same sentence must not hide it:
+  // "Budget is low and we need it urgently" is about budget AND deadline.)
   for (const v of vagueItems(vague)) {
     const covered = items.some(
-      (i) => i.label === "unclear" && i.spans.some((s) => overlaps(s, v.spans[0])),
+      (i) =>
+        i.label === "unclear" &&
+        i.decision === v.decision &&
+        !i.id.startsWith("k") && // a generic “mentioned” item never hides a specific vague word
+        i.spans.some((s) => overlaps(s, v.spans[0])),
     );
     if (!covered) items.push(v);
   }

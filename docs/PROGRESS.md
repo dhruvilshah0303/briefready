@@ -56,6 +56,9 @@
 - **Duplicate deliverable.** Gemini once suggested “Build a modern website” with quote pieces in the wrong order. It was correctly left unverified, but it showed next to our verified “Website”. Unverified AI deliverables are now dropped when our rule finds a verified one.
 - **Real output kept as a test.** We recorded real Gemini suggestions from the live site (`fixtures/live-gemini-bakery.json`) and replay them in tests.
 
+- **Deadline hidden by the budget.** In rule-only mode, “Budget is low and we need it urgently before Diwali” showed the deadline as *Missing*: the Budget item covered the whole sentence and hid “urgently”. A vague word is now only hidden by a specific item on the *same* topic.
+- **Clash check missed everyday wording.** “Budget is low” wasn’t in our tight-budget list, so the budget-vs-deadline clash never fired, even in AI mode. Added “budget is low”, “low cost”, “minimum budget”, “budget kam” and similar. This exact message is now a test.
+
 ## Next (Round 3)
 
 - Improvement ③ polish: highlight answered words in the reply, undo a reply, test on real client replies.

@@ -46,7 +46,12 @@ export const VAGUE: VagueDef[] = [
     kind: "rush",
   },
   {
-    terms: ["cheap", "affordable", "low budget", "budget is tight", "tight budget", "limited budget", "small budget", "reasonable", "not too expensive", "sasta", "kam budget", "kam paise"],
+    terms: [
+      "cheap", "affordable", "low budget", "budget is low", "budget is tight", "tight budget", "limited budget",
+      "budget is limited", "small budget", "budget is small", "minimum budget", "minimal budget", "on a budget",
+      "budget friendly", "budget-friendly", "low cost", "low-cost", "inexpensive", "economical", "reasonable",
+      "not too expensive", "sasta", "kam budget", "budget kam", "kam paise",
+    ],
     decision: "budget",
     reason: "No amount or range is given.",
     kind: "cheap",

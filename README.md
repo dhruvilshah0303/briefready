@@ -87,7 +87,7 @@ npm run dev                    # http://localhost:3000
 Without a key the app still works in **rule-only mode** (vague words, dates, amounts, checklist), and shows a “Limited analysis” notice.
 
 ```bash
-npm test        # 30 unit tests, including real Gemini output replayed through our checks for the engine and the reply round trip
+npm test        # 31 unit tests, including real Gemini output replayed through our checks for the engine and the reply round trip
 npm run eval    # runs every sample; fails if any Confirmed item lacks a verified quote
 npm run build   # production build
 ```
