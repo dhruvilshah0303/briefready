@@ -4,7 +4,7 @@
 
 | Phase | Planned | Status |
 |---|---|---|
-| B1 | Setup + first deploy | ✅ Project set up. Deploy to Vercel (see README). |
+| B1 | Setup + first deploy | ✅ Live at https://briefready-dusky-six.vercel.app/ |
 | B2 | AI step + Quote Verification Guard ① | ✅ `src/lib/ai.ts`, `src/lib/verify.ts` |
 | B3 | Review screen + editing | ✅ Split view, click-to-highlight, change label, edit, delete, add own item |
 | B4 | Brief, questions, export | ✅ Editable brief, checklist, top 5 questions, copy / Markdown / print |
@@ -17,7 +17,7 @@
 |---|---|
 | F1–F8 core features | ✅ all built |
 | Quote check ① | ✅ |
-| Live link | Deploy step in README |
+| Live link | ✅ https://briefready-dusky-six.vercel.app/ |
 
 | Should have | Status |
 |---|---|
@@ -29,10 +29,16 @@
 
 | Plan said | What we did | Why |
 |---|---|---|
-| Claude Haiku 5.5 (Anthropic API) | Google Gemini API (`gemini-3.8-flash`, fallback `gemini-3.5-flash-lite`) | Free tier for a student team. The AI step is isolated in one file, so the change touched nothing else. |
+| Claude Haiku 5.5 (Anthropic API) | Google Gemini API (`gemini-3.5-flash-lite`, fallback `gemini-3.8-flash`) | Free tier for a student team. The AI step is isolated in one file, so the change touched nothing else. |
 | shadcn/ui components | Plain Tailwind CSS | Fewer moving parts. Accessibility is handled with native elements, labels and visible focus. |
 | Upstash rate limiting (Round 1 draft) | Simple in-memory per-IP limit | Enough for a demo with no extra service; the limitation is documented. |
 | “~60 vague words” | ~75 words and phrases including Hinglish | Added common Hinglish words because many Indian client messages use them. |
+
+## Fixes after the first live test
+
+- The main model we planned (`gemini-3.8-flash`) kept answering “busy” (HTTP 503) on the free tier, so every request waited for the fallback. We made `gemini-3.5-flash-lite` the main model and stopped retrying a busy model; the app now goes straight to the other model.
+- The AI filed “show our menu” as a *page*, which wrongly marked Pages as settled. We made the prompt say that showing information is a feature, and pages only count when the client names them.
+- Reworded the clash question so it quotes the client’s feature request.
 
 ## Next (Round 3)
 

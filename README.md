@@ -8,7 +8,7 @@ Our one rule: **quote it or ask it.** If a detail can’t be quoted from the cli
 
 > Team **Duo Dynamic** (Dhruvil Shah, Hetavi Desai) · CodeEncoders India 2026, National Hackathon · Round 2: The Build
 
-- **Live demo:** _add your Vercel link here after deploying (see “Deploy”)_
+- **Live demo:** https://briefready-dusky-six.vercel.app/
 - **Architecture and technical decisions:** [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)
 - **Progress against our Round 1 plan:** [docs/PROGRESS.md](docs/PROGRESS.md)
 - **User testing:** [docs/USER_TESTING.md](docs/USER_TESTING.md)
@@ -86,7 +86,7 @@ npm run build   # production build
 
 | Type | What | Used for |
 |---|---|---|
-| AI model | **Google Gemini API**, `gemini-3.8-flash` (fallback `gemini-3.5-flash-lite`), free tier | Suggesting items, labels and exact quotes (structured JSON output) |
+| AI model | **Google Gemini API**, `gemini-3.5-flash-lite` (fallback `gemini-3.8-flash`), free tier | Suggesting items, labels and exact quotes (structured JSON output) |
 | Framework | Next.js 16 (React 19) + TypeScript | Website and API routes in one project |
 | Styling | Tailwind CSS 4 | Layout and design |
 | Validation | Zod 4 | Checking the AI’s JSON before we use it |

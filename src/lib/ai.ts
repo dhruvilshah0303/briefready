@@ -31,7 +31,9 @@ Rules:
 - label "confirmed" = stated directly and specifically (e.g. "show our menu").
 - label "unclear" = mentioned but vague, subjective, uncertain or open to more than one reading (e.g. "modern", "quickly", "on Instagram somehow", "budget is tight").
 - Do NOT list things the request does not mention. Missing details are found by other code.
-- "decision" is the topic: goal (what the business/site is for), pages, features, content (who provides text/photos/logo), design, deadline, budget, hosting (domain/hosting), services (payments, social media, WhatsApp, maps...), signoff (who approves), done (definition of done), support (after launch), deliverable (the main thing to build, e.g. "website", "logo").
+- If the request says who the client is or what the business does (e.g. "we run a small bakery"), include one "goal" item for it.
+- Use "pages" ONLY when the client names specific pages/screens or a number of pages. Showing information (a menu, prices, a gallery) is a "features" item, not a page.
+- "decision" is the topic: goal (who the client is / what the site is for), pages, features, content (who provides text/photos/logo), design, deadline, budget, hosting (domain/hosting), services (payments, social media, WhatsApp, maps...), signoff (who approves), done (definition of done), support (after launch), deliverable (the main thing to build, e.g. "website", "logo").
 - "reason" is one short sentence explaining the label.
 - projectType: website, app, design or other.
 Return JSON only.`;
@@ -62,7 +64,8 @@ const GEMINI_SCHEMA = {
 };
 
 export class AiError extends Error {
-  constructor(message: string, public retryable: boolean) {
+  /** retryable: worth another try. busy: the model is overloaded or rate-limited, so try a different model instead. */
+  constructor(message: string, public retryable: boolean, public busy = false) {
     super(message);
   }
 }
@@ -87,8 +90,8 @@ async function callGemini(request: string, model: string, apiKey: string, timeou
       }),
     });
     if (!res.ok) {
-      const retryable = res.status === 429 || res.status >= 500;
-      throw new AiError(`Gemini returned HTTP ${res.status}`, retryable);
+      const busy = res.status === 429 || res.status === 503;
+      throw new AiError(`Gemini returned HTTP ${res.status}`, busy || res.status >= 500, busy);
     }
     const data = (await res.json()) as {
       candidates?: Array<{ content?: { parts?: Array<{ text?: string; thought?: boolean }> } }>;
@@ -121,7 +124,7 @@ async function callGemini(request: string, model: string, apiKey: string, timeou
 export function geminiExtractorFromEnv(): Extractor | null {
   const apiKey = process.env.GEMINI_API_KEY;
   if (!apiKey) return null;
-  const models = [process.env.GEMINI_MODEL || "gemini-3.8-flash", process.env.GEMINI_FALLBACK_MODEL || "gemini-3.5-flash-lite"];
+  const models = [process.env.GEMINI_MODEL || "gemini-3.5-flash-lite", process.env.GEMINI_FALLBACK_MODEL || "gemini-3.8-flash"];
   const timeoutMs = Number(process.env.GEMINI_TIMEOUT_MS || 12000);
 
   return async (request: string) => {
@@ -133,7 +136,8 @@ export function geminiExtractorFromEnv(): Extractor | null {
           return { result: await callGemini(request, model, apiKey, timeoutMs), model };
         } catch (e) {
           lastError = e;
-          if (!(e instanceof AiError) || !e.retryable) break;
+          // Busy model: don't wait on it again, move straight to the next model.
+          if (!(e instanceof AiError) || !e.retryable || e.busy) break;
         }
       }
     }

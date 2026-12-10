@@ -83,4 +83,4 @@ Matching ignores capital letters, curly vs straight quotes, punctuation and extr
 
 - **20 unit tests** (`tests/engine.test.ts`) cover quote matching, multi-piece quotes, partial-word rejection, added-fact detection, vague words (incl. Hinglish), the clash check, rule-only fallback, prompt injection and the brief never containing invented details.
 - **Evaluation script** (`npm run eval`) runs every sample and fails if any Confirmed item lacks a verified quote. Current result: **0**.
-- **Timeouts:** 12 s per AI call; main model tried twice, fallback model once; then rule-only mode.
+- **Timeouts and fallbacks:** 12 s per AI call. If the main model is busy (HTTP 429/503) we go straight to the fallback model; other errors get one retry. If both fail, rule-only mode.

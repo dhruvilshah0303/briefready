@@ -20,14 +20,16 @@ export function buildQuestions(items: Item[], states: DecisionState[]): Question
   const qs: Question[] = [];
   const tension = items.find((i) => i.tension && i.label === "unclear");
   if (tension) {
-    const features = items.filter((i) => i.decision === "features" && i.label !== "missing").map((i) => i.title.toLowerCase());
-    const named = features.filter((f) => f !== "features");
-    const what = named.length ? named.slice(0, 2).join(" and ") : "all the features you want";
+    const featureQuote = items
+      .filter((i) => i.decision === "features" && i.label !== "missing")
+      .flatMap((i) => i.quotes.map(clean))
+      .find((q) => q.length <= 45);
+    const what = featureQuote ? `the features you asked for (like “${featureQuote}”)` : "all the features you asked for";
     qs.push({
       id: "q-tension",
       decision: "budget",
       tier: 1,
-      text: `If the budget is tight, what matters most to you: the deadline, or having ${what}?`,
+      text: `If the budget is tight, what matters most to you: the deadline, or ${what}?`,
       examples: ["The deadline", "The features", "Let’s discuss"],
     });
   }
