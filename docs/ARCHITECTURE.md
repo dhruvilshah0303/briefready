@@ -1,0 +1,86 @@
+# Architecture and main technical decisions
+
+## The big idea
+
+> **The AI suggests. Our code checks and writes.**
+
+Language models are helpful by nature: ask one for a brief and it will happily add “5 pages” or “launch in 2 weeks”. That’s exactly what the problem statement says not to do. So in BriefReady the AI never has the final say:
+
+- it **suggests** items, labels and the client’s exact words,
+- our code **checks** that those words really exist in the request (Improvement ①),
+- our code decides what is **Missing** using a fixed checklist (Improvement ②),
+- our code **writes** the brief and the questions from templates.
+
+## Pipeline
+
+```mermaid
+flowchart LR
+  UI[Browser<br/>Next.js page] -->|POST /api/analyze| P[1 Prepare<br/>clean text, sentences]
+  P --> R[2 Rule checks<br/>vague words, dates, money]
+  P --> AI[3 AI step<br/>Gemini → JSON]
+  AI --> Z{Zod schema ok?}
+  Z -->|no, after retry + fallback model| RO[Rule-only mode]
+  Z -->|yes| V[4 Quote check ①]
+  R --> V
+  RO --> T
+  V --> T[5 Clash check]
+  T --> C[6 Checklist ②<br/>12 decisions → Missing]
+  C --> Q[7 Questions<br/>rank, top 5]
+  C --> B[8 Brief<br/>Confirmed only]
+  Q --> UI
+  B --> UI
+```
+
+All steps run in one server request. Only step 3 calls an outside service.
+
+## How an item gets its label (`src/lib/verify.ts`)
+
+```
+AI suggests item + quote
+  → Is every quote piece found in the request?        no  → Unclear (“couldn’t verify”)
+  → Does the title add a number, date or service name? yes → Unclear (“adds a detail the client didn’t write”)
+  → Is a vague word inside the quote, on the same topic? yes → Unclear (reason shown)
+  → otherwise                                              → Confirmed (positions saved for highlighting)
+Separately: any checklist decision with nothing found      → Missing → becomes a question
+```
+
+Matching ignores capital letters, curly vs straight quotes, punctuation and extra spaces, and only matches whole words. A quote may have up to three pieces; they must appear in order, each in the same or the next sentence.
+
+## Modules
+
+| File | What it does |
+|---|---|
+| `src/lib/types.ts` | The shared JSON format (`Analysis`, `Item`, `Question`, `Brief`). Agreed first, so the UI and engine could be built in parallel. |
+| `src/lib/text.ts` | Cleaning, sentence splitting, normalised matching with a map back to original positions. |
+| `src/lib/rules.ts` | Vague words (English + Hinglish) with reasons; explicit dates, money and page counts. |
+| `src/lib/ai.ts` | Prompt, Gemini REST call with structured-output schema, Zod validation, retry and fallback model. |
+| `src/lib/verify.ts` | **Improvement ①**: quote location, added-fact check, vague-word check. |
+| `src/lib/checklist.ts` | **Improvement ②**: the 12 website decisions, their priority tier and question templates. |
+| `src/lib/coverage.ts` | Decision status (settled / unclear / missing), Missing items, clash check. |
+| `src/lib/questions.ts` | Builds and ranks questions; formats them as a message. |
+| `src/lib/brief.ts` | Fills the brief template from Confirmed items only; Markdown export. |
+| `src/lib/analyze.ts` | Runs the whole pipeline; `recompute()` is reused in the browser after user edits. |
+| `src/app/api/analyze/route.ts` | Input checks, rate limit, calls `analyze()`. Never logs the request text. |
+| `src/app/page.tsx` + `src/components/*` | The UI: paste screen, highlighted request, Review / Brief / Questions tabs. |
+
+## Main technical decisions
+
+| Decision | Why |
+|---|---|
+| **Next.js + TypeScript, one codebase** | Front end and API in one project and one language, so both of us can work on any part. Shared types catch mismatches at build time. |
+| **Gemini instead of Claude Haiku** (change from our Round 1 plan) | Gemini has a free tier, so we could build and demo without paying. Because of our design, swapping models only touches `src/lib/ai.ts`. |
+| **REST call instead of an SDK** | One small `fetch` call with a JSON schema. Fewer dependencies and easy to explain. |
+| **Structured output + Zod** | Gemini is asked for JSON matching a schema, and Zod checks it again before use. Bad output → one retry → fallback model → rule-only mode. |
+| **Consistency comes from code, not temperature** | The AI’s output can vary a little between runs, but every Confirmed item must pass the same deterministic checks, and Missing items always come from the same checklist. (Google recommends the default temperature for Gemini 3 models; `GEMINI_TEMPERATURE` can override it.) |
+| **Quote check in code, not in the prompt** | A prompt can only *ask* the AI not to invent. Code can *prove* a quote exists. That makes “no invented facts” something we can test (`npm test`, `npm run eval`). |
+| **Missing decided by a fixed checklist** | AI models are poor at noticing what isn’t there, and their answer changes between runs. A checklist gives the same result every time. |
+| **Templates for questions and brief** | AI-written sentences never reach the brief, only verified values and user edits. |
+| **Rule-only fallback** | If there’s no key or Gemini fails, users still get vague-word flags, dates, amounts and the full checklist, with a clear “Limited analysis” notice. |
+| **No database, no login** | Nothing to secure or leak on our side; drafts stay in the browser. Fits “no integrations required”. |
+| **`recompute()` shared by server and browser** | After a user edits an item, the browser recalculates the checklist, questions and brief with exactly the same code as the server. |
+
+## Reliability
+
+- **20 unit tests** (`tests/engine.test.ts`) cover quote matching, multi-piece quotes, partial-word rejection, added-fact detection, vague words (incl. Hinglish), the clash check, rule-only fallback, prompt injection and the brief never containing invented details.
+- **Evaluation script** (`npm run eval`) runs every sample and fails if any Confirmed item lacks a verified quote. Current result: **0**.
+- **Timeouts:** 12 s per AI call; main model tried twice, fallback model once; then rule-only mode.

@@ -1,0 +1,122 @@
+# BriefReady
+
+**Paste a client’s message. See what they actually asked for, what’s still vague, and what nobody has decided yet.**
+
+BriefReady turns one vague project request (like *“Build a modern website quickly”*) into an honest, editable draft brief. Every point is labelled **✓ Confirmed**, **? Unclear** or **○ Missing**, Confirmed and Unclear items quote the client’s exact words, and the open decisions become a short, ranked list of questions to send to the client.
+
+Our one rule: **quote it or ask it.** If a detail can’t be quoted from the client’s own words, BriefReady never treats it as agreed.
+
+> Team **Duo Dynamic** (Dhruvil Shah, Hetavi Desai) · CodeEncoders India 2026, National Hackathon · Round 2: The Build
+
+- **Live demo:** _add your Vercel link here after deploying (see “Deploy”)_
+- **Architecture and technical decisions:** [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)
+- **Progress against our Round 1 plan:** [docs/PROGRESS.md](docs/PROGRESS.md)
+- **User testing:** [docs/USER_TESTING.md](docs/USER_TESTING.md)
+- **Who did what:** [docs/CONTRIBUTIONS.md](docs/CONTRIBUTIONS.md)
+
+![Review screen](docs/screenshots/review.png)
+
+---
+
+## How to use it
+
+1. **Paste** one client request (or click a sample).
+2. **Analyse.** A few seconds later you get the review.
+3. **Review:** the original message is on the left with highlights, labelled items on the right. Click a phrase or an item to link them.
+4. **Fix anything:** change a label, edit or delete an item, or add your own. Your changes are tagged *added by you*.
+5. **Brief:** built only from Confirmed items. Everything else says *To be confirmed*. Edit any field, tick the checklist, copy it, download it as Markdown or print it.
+6. **Questions:** the top 5 questions, most important first (3 more on tap), each with grey example answers. Copy them as one message.
+
+Drafts are saved only in your browser.
+
+## What’s built (Round 2)
+
+| | Feature | Status |
+|---|---|---|
+| F1 | Paste + original request shown beside the review, with click-to-highlight | ✅ |
+| F2 | Extraction of deliverables, features, dates, budget, responsibilities (only where stated) | ✅ |
+| F3 | Confirmed / Unclear / Missing labels with the client’s exact words | ✅ |
+| F4 | Vague-word flags, English and common Hinglish (“jaldi”, “sasta”, “simple sa”) | ✅ |
+| F5 | Editable brief + deliverables checklist, “To be confirmed” fields | ✅ |
+| F6 | Top 5 ranked questions (+3 more), example answers, copy as a message | ✅ |
+| F7 | Copy, Markdown download, print / save as PDF | ✅ |
+| F8 | Clash check (tight budget vs rush deadline or many features) | ✅ |
+| ① | **Quote Verification Guard**: nothing is Confirmed unless its quote is found in the request | ✅ |
+| ② | **Decision Coverage Map**: 12-point website checklist decides what’s Missing | ✅ |
+| ③ | **Client-Reply Round Trip**: paste the client’s answer, brief updates | Planned for Round 3 |
+| — | Rule-only fallback when the AI is unavailable | ✅ |
+
+## How it works (short version)
+
+```
+Request → clean + split sentences → rule checks (vague words, dates, money)
+        → AI step (Gemini suggests items + exact quotes as JSON, validated with Zod)
+        → Quote check ① (is every quote really in the request? does the item add facts?)
+        → Clash check → Checklist ② (which of 12 decisions are open?)
+        → Questions (templates, ranked) → Brief (template, Confirmed items only)
+```
+
+The AI only **suggests**. Our own code **checks** every suggestion and **writes** the brief and questions. Full details: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
+
+## Run it locally
+
+Requires Node.js 20 or newer.
+
+```bash
+npm install
+cp .env.example .env.local     # then paste your Gemini key into .env.local
+npm run dev                    # http://localhost:3000
+```
+
+Without a key the app still works in **rule-only mode** (vague words, dates, amounts, checklist), and shows a “Limited analysis” notice.
+
+```bash
+npm test        # 20 unit tests for the engine
+npm run eval    # runs every sample; fails if any Confirmed item lacks a verified quote
+npm run build   # production build
+```
+
+## Deploy (Vercel)
+
+1. Import this GitHub repository at [vercel.com/new](https://vercel.com/new).
+2. In **Settings → Environment Variables**, add `GEMINI_API_KEY` (from [Google AI Studio](https://aistudio.google.com/apikey)).
+3. Deploy, then put the link at the top of this README.
+
+## APIs, models, libraries and services used
+
+| Type | What | Used for |
+|---|---|---|
+| AI model | **Google Gemini API**, `gemini-3.8-flash` (fallback `gemini-3.5-flash-lite`), free tier | Suggesting items, labels and exact quotes (structured JSON output) |
+| Framework | Next.js 16 (React 19) + TypeScript | Website and API routes in one project |
+| Styling | Tailwind CSS 4 | Layout and design |
+| Validation | Zod 4 | Checking the AI’s JSON before we use it |
+| Testing | Vitest | Unit tests for the engine |
+| Dev tool | tsx | Running the evaluation script |
+| Hosting | Vercel | Deployment |
+| Datasets | None external. `src/lib/samples.ts` holds 4 sample requests **written by our team** (not real client data). | Demo buttons and tests |
+| Templates | None. The project was set up by hand (no starter template or boilerplate). | — |
+
+Our own data (written by us): the vague-word list (`src/lib/rules.ts`), the 12-point website checklist (`src/lib/checklist.ts`) and the service-name list (`src/lib/verify.ts`).
+
+## Privacy, security and human oversight
+
+- **No accounts, no database.** The request is processed in memory and never stored or logged by BriefReady. Drafts stay in the user’s browser (`localStorage`); *New request* clears them.
+- **Gemini free tier:** Google may use submitted text to improve its products. The app says this on screen and asks users to remove names and phone numbers first.
+- **API key** stays on the server (environment variable) and never reaches the browser. `/api/health` only reports whether a key is set.
+- **Prompt injection:** the request is sent as clearly marked data; the output must match a strict schema; and the quote check rejects anything not really in the text (tested).
+- **Limits:** 5,000 characters per request; basic per-IP rate limit (20 per 10 minutes, per server instance).
+- **Human in charge:** everything is marked *Draft*, every label and field is editable, user changes are tagged, and the app never sends anything to the client.
+- **Accessibility:** labels use symbols and words (✓ ? ○), not just colour; keyboard-usable controls; works on phones.
+
+## Known limitations
+
+- A found quote proves the words exist in the request, **not** that the label is right. That’s why the user can change everything.
+- The checklist is built for **website** projects. Other project types get a warning.
+- Hinglish support is limited to common vague words; full Hindi/Gujarati comes later.
+- The rate limit is per server instance (good enough for a demo, not a strict global limit).
+
+## Disclosures
+
+- All code was written during the official build window.
+- **AI assistance:** we used an AI coding assistant (Claude, by Anthropic) to help write and review significant parts of the code and documentation. We read, tested and are responsible for all of it, and can explain any part. Commits made with AI help are marked with a `Co-Authored-By` line.
+- The product itself uses the Google Gemini API, as listed above.

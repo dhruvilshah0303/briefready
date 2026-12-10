@@ -1,0 +1,152 @@
+// Rule checks that don't need the AI: vague words (English + common Hinglish),
+// explicit dates, money and counts. These also power rule-only mode when the
+// AI is unavailable.
+
+import type { DecisionId, VagueHit } from "./types";
+import { splitSentences, sentenceIndexAt, type Sentence } from "./text";
+
+interface VagueDef {
+  terms: string[];
+  decision: DecisionId;
+  reason: string;
+  kind?: "cheap" | "rush";
+}
+
+// ~60 words and phrases. Each has a reason the user sees.
+export const VAGUE: VagueDef[] = [
+  {
+    terms: ["modern", "sleek", "stylish", "trendy", "fancy", "premium look", "classy", "elegant"],
+    decision: "design",
+    reason: "A matter of taste. No example or reference is given.",
+  },
+  {
+    terms: ["simple", "clean", "minimal", "minimalist", "simple sa", "simple si", "basic"],
+    decision: "design",
+    reason: "‘Simple’ can mean very different things. No example is given.",
+  },
+  {
+    terms: ["beautiful", "attractive", "nice", "good looking", "good-looking", "eye-catching", "catchy", "cool", "achha sa", "accha sa", "badhiya", "mast", "ekdum mast"],
+    decision: "design",
+    reason: "Describes a feeling, not something we can check.",
+  },
+  {
+    terms: ["professional", "unique", "creative", "out of the box"],
+    decision: "design",
+    reason: "Subjective. What makes it ‘professional’ or ‘unique’ isn’t described.",
+  },
+  {
+    terms: ["user-friendly", "user friendly", "easy to use", "intuitive", "smooth", "seamless"],
+    decision: "features",
+    reason: "Sounds clear but can’t be tested without details.",
+  },
+  {
+    terms: ["quickly", "asap", "as soon as possible", "urgent", "urgently", "soon", "at the earliest", "jaldi", "jaldi se", "turant", "immediately", "right away"],
+    decision: "deadline",
+    reason: "No actual date or duration is given.",
+    kind: "rush",
+  },
+  {
+    terms: ["cheap", "affordable", "low budget", "budget is tight", "tight budget", "limited budget", "small budget", "reasonable", "not too expensive", "sasta", "kam budget", "kam paise"],
+    decision: "budget",
+    reason: "No amount or range is given.",
+    kind: "cheap",
+  },
+  {
+    terms: ["a few", "several", "lots of", "a lot of", "etc", "and so on", "and more", "kuch"],
+    decision: "features",
+    reason: "Not specific: how many, and which ones?",
+  },
+  {
+    terms: ["somehow", "something like", "kind of", "sort of", "maybe", "probably", "if possible"],
+    decision: "features",
+    reason: "Uncertain wording. It could mean more than one thing.",
+  },
+  {
+    terms: ["scalable", "secure", "high quality", "top quality", "best quality", "proper"],
+    decision: "done",
+    reason: "A quality word with nothing measurable attached.",
+  },
+];
+
+// Words that make a nearby vague word measurable ("quickly, by 20 Dec").
+const MONTHS = "jan(uary)?|feb(ruary)?|mar(ch)?|apr(il)?|may|june?|july?|aug(ust)?|sep(t(ember)?)?|oct(ober)?|nov(ember)?|dec(ember)?";
+export const DATE_RE = new RegExp(
+  String.raw`\b(\d{1,2}(st|nd|rd|th)?\s+(of\s+)?(${MONTHS})\b|(${MONTHS})\s+\d{1,2}(st|nd|rd|th)?\b|\d{1,2}[\/\-.]\d{1,2}([\/\-.]\d{2,4})?\b|within\s+\d+\s+(days?|weeks?|months?)|in\s+\d+\s+(days?|weeks?|months?)|\d+\s+(days?|weeks?|months?))`,
+  "i",
+);
+export const MONEY_RE =
+  /(₹\s?\d[\d,]*(\.\d+)?\s*(k|lakh|lakhs|l)?|\brs\.?\s?\d[\d,]*\s*(k|lakh|lakhs)?|\binr\s?\d[\d,]*|\$\s?\d[\d,]*|\b\d[\d,]*\s?(k|lakh|lakhs|rupees|rs|inr)\b)/i;
+export const PAGECOUNT_RE =
+  /\b(\d+|one|two|three|four|five|six|seven|eight|nine|ten|single)[\s-]+(pages?|page site|screens?)\b/i;
+
+function escapeRe(s: string) {
+  return s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
+const VAGUE_INDEX = VAGUE.flatMap((d) => d.terms.map((t) => ({ term: t, def: d }))).sort(
+  (a, b) => b.term.length - a.term.length, // longest first, so "budget is tight" beats "tight"
+);
+
+/** Is there something measurable (date, amount, count) in the same sentence? */
+function measurable(sentence: Sentence | undefined, decision: DecisionId): boolean {
+  if (!sentence) return false;
+  if (decision === "deadline") return DATE_RE.test(sentence.text);
+  if (decision === "budget") return MONEY_RE.test(sentence.text);
+  if (decision === "features" || decision === "pages") return /\b\d+\b/.test(sentence.text) && PAGECOUNT_RE.test(sentence.text);
+  return false;
+}
+
+export interface VagueResult extends VagueHit {
+  kind?: "cheap" | "rush";
+}
+
+/** Find vague words. Skips a word if its sentence also gives something measurable. */
+export function findVague(text: string): VagueResult[] {
+  const sentences = splitSentences(text);
+  const taken: Array<[number, number]> = [];
+  const hits: VagueResult[] = [];
+  for (const { term, def } of VAGUE_INDEX) {
+    const re = new RegExp(`(?<![\\p{L}\\p{N}])${escapeRe(term)}(?![\\p{L}\\p{N}])`, "giu");
+    let m: RegExpExecArray | null;
+    while ((m = re.exec(text))) {
+      const start = m.index;
+      const end = start + m[0].length;
+      if (taken.some(([s, e]) => start < e && end > s)) continue;
+      const sentence = sentences[sentenceIndexAt(sentences, start)];
+      if (measurable(sentence, def.decision)) continue;
+      taken.push([start, end]);
+      hits.push({ start, end, text: m[0], reason: def.reason, decision: def.decision, kind: def.kind });
+    }
+  }
+  return hits.sort((a, b) => a.start - b.start);
+}
+
+export interface Fact {
+  decision: DecisionId;
+  start: number;
+  end: number;
+  text: string;
+  title: string;
+}
+
+/** Explicit, checkable facts: dates, money, page counts. */
+export function findFacts(text: string): Fact[] {
+  const facts: Fact[] = [];
+  const add = (re: RegExp, decision: DecisionId, title: (s: string) => string) => {
+    const g = new RegExp(re.source, re.flags.includes("g") ? re.flags : re.flags + "g");
+    let m: RegExpExecArray | null;
+    while ((m = g.exec(text))) {
+      const t = m[0].trimEnd();
+      facts.push({ decision, start: m.index, end: m.index + t.length, text: t, title: title(t) });
+    }
+  };
+  add(DATE_RE, "deadline", (s) => `Deadline: ${s}`);
+  add(MONEY_RE, "budget", (s) => `Budget: ${s}`);
+  add(PAGECOUNT_RE, "pages", (s) => `Pages: ${s}`);
+  return facts;
+}
+
+/** Sentences that mention a checklist topic (used in rule-only mode). */
+export function findMentions(text: string, keywords: RegExp): Sentence[] {
+  return splitSentences(text).filter((s) => keywords.test(s.text));
+}
