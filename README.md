@@ -16,7 +16,17 @@ Our one rule: **quote it or ask it.** If a detail can’t be quoted from the cli
 - **User testing:** [docs/USER_TESTING.md](docs/USER_TESTING.md)
 - **Who did what:** [docs/CONTRIBUTIONS.md](docs/CONTRIBUTIONS.md)
 
-![Review screen](docs/screenshots/review.png)
+![Review screen: real Gemini result for the bakery request](docs/screenshots/review.png)
+
+| Quote check (Improvement ①) | Client reply (Improvement ③) |
+|---|---|
+| ![Try to fool the quote check](docs/screenshots/quote-check.png) | ![What changed after the client replied](docs/screenshots/client-reply.png) |
+
+| Brief | Questions | Phone |
+|---|---|---|
+| ![Brief](docs/screenshots/brief.png) | ![Questions](docs/screenshots/questions.png) | ![Phone layout](docs/screenshots/mobile.png) |
+
+<sub>Screenshots show real Gemini output recorded from the live site on 10 Dec 2026 (`fixtures/live-gemini-bakery.json`), rendered by this app.</sub>
 
 ---
 
@@ -77,7 +87,7 @@ npm run dev                    # http://localhost:3000
 Without a key the app still works in **rule-only mode** (vague words, dates, amounts, checklist), and shows a “Limited analysis” notice.
 
 ```bash
-npm test        # 28 unit tests for the engine and the reply round trip
+npm test        # 30 unit tests, including real Gemini output replayed through our checks for the engine and the reply round trip
 npm run eval    # runs every sample; fails if any Confirmed item lacks a verified quote
 npm run build   # production build
 ```

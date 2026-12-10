@@ -172,7 +172,11 @@ export async function analyze(raw: string, opts: AnalyzeOptions): Promise<Analys
   // If the AI forgot the main deliverable ("website", "app"...) or it couldn't be confirmed, our own rule adds it.
   if (!items.some((i) => i.decision === "deliverable" && i.label === "confirmed")) {
     const d = deliverableItem(request);
-    if (d) items.push(d);
+    if (d) {
+      // Drop AI deliverable suggestions we couldn't verify; the rule's verified one replaces them.
+      items = items.filter((i) => !(i.decision === "deliverable" && !i.verified));
+      items.push(d);
+    }
   }
 
   // Add explicit facts (dates, money, page counts) the AI didn't confirm.

@@ -1,0 +1,28 @@
+{
+  "note": "Real Gemini suggestions recorded from the live site (https://briefready-dusky-six.vercel.app) on 2026-12-10, model gemini-3.5-flash-lite. Used to replay real AI output through our checks in tests and for README screenshots.",
+  "model": "gemini-3.5-flash-lite",
+  "request": "Hi, we run a small bakery in Pune. We need a modern website quickly, ideally before our New Year sale. It should show our menu and let customers order custom cakes online. Keep it simple. My nephew will send the photos. We also want it on Instagram somehow. Budget is tight.",
+  "requestSuggestions": {
+    "projectType": "website",
+    "items": [
+      { "decision": "goal", "title": "Small bakery business in Pune", "label": "confirmed", "quotes": ["we run a small bakery in Pune."], "reason": "The client states what their business is and where it is located." },
+      { "decision": "deliverable", "title": "Build a modern website", "label": "unclear", "quotes": ["website", "modern"], "reason": "" },
+      { "decision": "deadline", "title": "Quickly before New Year sale", "label": "unclear", "quotes": ["quickly", "before our New Year sale."], "reason": "The exact date is not specified, making the timeline vague." },
+      { "decision": "features", "title": "Show menu and custom cakes", "label": "confirmed", "quotes": ["show our menu", "let customers order custom cakes online."], "reason": "The specific features to display the menu and enable online custom cake orders are clearly stated." },
+      { "decision": "design", "title": "Keep it simple", "label": "unclear", "quotes": ["Keep it simple."], "reason": "Simple is a subjective term open to interpretation." },
+      { "decision": "content", "title": "Nephew will send photos", "label": "confirmed", "quotes": ["My nephew will send the photos."], "reason": "The client states who is providing the photos." },
+      { "decision": "services", "title": "Want it on Instagram", "label": "unclear", "quotes": ["on Instagram somehow."], "reason": "The integration with Instagram is mentioned vaguely without specific details." },
+      { "decision": "budget", "title": "Budget is tight", "label": "unclear", "quotes": ["Budget is tight."], "reason": "No specific financial amount or range is provided." }
+    ]
+  },
+  "reply": "We want it live by 28 December. Budget is around ₹15,000. Pages: Home, Menu and Contact. Customers should pay online with UPI.",
+  "replySuggestions": {
+    "projectType": "website",
+    "items": [
+      { "decision": "deadline", "title": "Launch date", "label": "confirmed", "quotes": ["We want it live by 28 December."], "reason": "The client specified an exact date for the site to be live." },
+      { "decision": "budget", "title": "Budget range", "label": "confirmed", "quotes": ["Budget is around ₹15,000."], "reason": "The client stated a specific budget amount." },
+      { "decision": "pages", "title": "Required pages", "label": "confirmed", "quotes": ["Pages: Home, Menu and Contact."], "reason": "The client explicitly listed the required pages." },
+      { "decision": "services", "title": "Online payments with UPI", "label": "confirmed", "quotes": ["Customers should pay online with UPI."], "reason": "The client stated a specific payment service requirement." }
+    ]
+  }
+}

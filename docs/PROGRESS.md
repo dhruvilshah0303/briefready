@@ -53,6 +53,9 @@
 - **“...” in AI quotes.** For “Build a modern website quickly.” the AI quoted “Build a ... website”. Our check correctly refused it, because those exact words aren’t in the request, but that left the brief with no deliverable. Now “...” splits a quote into pieces that are each checked, and our deliverable rule steps in whenever no deliverable is confirmed.
 - **Vague words inside Confirmed titles.** The AI titled a confirmed deliverable “Simple website”, so the brief showed a vague word as if it were agreed. Confirmed titles now have vague words removed (“Simple website” → “Website”); the vague word itself still shows up as an Unclear item.
 
+- **Duplicate deliverable.** Gemini once suggested “Build a modern website” with quote pieces in the wrong order. It was correctly left unverified, but it showed next to our verified “Website”. Unverified AI deliverables are now dropped when our rule finds a verified one.
+- **Real output kept as a test.** We recorded real Gemini suggestions from the live site (`fixtures/live-gemini-bakery.json`) and replay them in tests.
+
 ## Next (Round 3)
 
 - Improvement ③ polish: highlight answered words in the reply, undo a reply, test on real client replies.
