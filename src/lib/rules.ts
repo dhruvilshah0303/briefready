@@ -121,6 +121,21 @@ export function findVague(text: string): VagueResult[] {
   return hits.sort((a, b) => a.start - b.start);
 }
 
+/**
+ * Remove vague words from a Confirmed item's title, so the brief never shows
+ * “Simple website” or “Modern website” as if those words were agreed facts.
+ * Returns the original title if nothing would be left.
+ */
+export function stripVague(title: string): string {
+  let t = title;
+  for (const { term } of VAGUE_INDEX) {
+    t = t.replace(new RegExp(`(?<![\\p{L}\\p{N}])${escapeRe(term)}(?![\\p{L}\\p{N}])`, "giu"), " ");
+  }
+  t = t.replace(/\s+/g, " ").replace(/^[\s,–-]+|[\s,–-]+$/g, "").trim();
+  if (!t) return title;
+  return t.charAt(0).toUpperCase() + t.slice(1);
+}
+
 export interface Fact {
   decision: DecisionId;
   start: number;

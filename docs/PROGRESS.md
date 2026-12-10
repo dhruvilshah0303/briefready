@@ -48,6 +48,11 @@
 - **CI:** GitHub Actions runs type check, tests, evaluation and build on every push.
 - **Usability pass (Hetavi):** “How it works” on the start screen, step-by-step loading progress, review list grouped into Confirmed / Unclear / Missing (Missing collapsed so the list is shorter), Ctrl+Enter to analyse, keyboard focus moves to the results, skip link, reduced-motion support, tabs that scroll on phones, app icon and a 404 page.
 
+## Bugs found in live testing (and fixed, with tests)
+
+- **“...” in AI quotes.** For “Build a modern website quickly.” the AI quoted “Build a ... website”. Our check correctly refused it, because those exact words aren’t in the request, but that left the brief with no deliverable. Now “...” splits a quote into pieces that are each checked, and our deliverable rule steps in whenever no deliverable is confirmed.
+- **Vague words inside Confirmed titles.** The AI titled a confirmed deliverable “Simple website”, so the brief showed a vague word as if it were agreed. Confirmed titles now have vague words removed (“Simple website” → “Website”); the vague word itself still shows up as an Unclear item.
+
 ## Next (Round 3)
 
 - Improvement ③ polish: highlight answered words in the reply, undo a reply, test on real client replies.

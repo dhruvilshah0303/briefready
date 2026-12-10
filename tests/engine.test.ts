@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { addedFacts, locateQuotes, verifyItem } from "@/lib/verify";
-import { findFacts, findVague } from "@/lib/rules";
+import { findFacts, findVague, stripVague } from "@/lib/rules";
 import { analyze, recompute } from "@/lib/analyze";
 import { SAMPLES } from "@/lib/samples";
 import type { Item } from "@/lib/types";
@@ -62,6 +62,14 @@ describe("quote check (Improvement ①)", () => {
     expect(addedFacts("Razorpay payments", ["pay online"])).toEqual(["razorpay"]);
     expect(addedFacts("Launch by 31 Dec", ["quickly"])).toEqual(expect.arrayContaining(["31", "dec"]));
     expect(addedFacts("4 page website", ["We need a 4 page website"])).toEqual([]);
+  });
+
+  it("keeps vague words out of Confirmed titles", () => {
+    expect(stripVague("Simple website")).toBe("Website");
+    expect(stripVague("Modern website")).toBe("Website");
+    expect(stripVague("Simple sa website")).toBe("Website");
+    expect(stripVague("Booking form")).toBe("Booking form");
+    expect(stripVague("Modern")).toBe("Modern"); // nothing left: keep the original
   });
 
   it("downgrades an unverified Confirmed item to Unclear", () => {
