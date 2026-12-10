@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import type { Analysis, DecisionState, Item, Question } from "@/lib/types";
 import type { ReplyAnalysis } from "@/lib/reply";
 import { recompute } from "@/lib/analyze";
@@ -14,6 +14,8 @@ import { BriefTab, type CheckItem } from "@/components/BriefTab";
 import { QuestionsTab } from "@/components/QuestionsTab";
 import { ChecksPanel } from "@/components/ChecksPanel";
 import { ReplyTab, type Change } from "@/components/ReplyTab";
+import { HowItWorks } from "@/components/HowItWorks";
+import { LoadingSteps } from "@/components/LoadingSteps";
 import { Button } from "@/components/ui";
 
 const STORAGE_KEY = "briefready:draft:v1";
@@ -67,6 +69,16 @@ export default function Home() {
   const [aiOn, setAiOn] = useState<boolean | null>(null);
   const [replyLoading, setReplyLoading] = useState(false);
   const [replyError, setReplyError] = useState<string | null>(null);
+  const resultsHeading = useRef<HTMLHeadingElement>(null);
+  const [justAnalysed, setJustAnalysed] = useState(false);
+
+  // Move keyboard / screen-reader focus to the results after an analysis.
+  useEffect(() => {
+    if (justAnalysed && d.analysis) {
+      resultsHeading.current?.focus();
+      setJustAnalysed(false);
+    }
+  }, [justAnalysed, d.analysis]);
 
   // Load the saved draft (this browser only).
   useEffect(() => {
@@ -120,6 +132,7 @@ export default function Home() {
       setD((p) => ({ ...EMPTY, text: p.text, analysis: a, items: a.items }));
       setTab("review");
       setSelected(null);
+      setJustAnalysed(true);
     } catch (e) {
       setError(e instanceof Error ? e.message : "Something went wrong.");
     } finally {
@@ -191,9 +204,17 @@ export default function Home() {
             placeholder="e.g. Hi, we need a modern website for our shop, quickly. Budget is tight…"
             value={d.text}
             onChange={(e) => setD({ ...d, text: e.target.value })}
+            onKeyDown={(e) => {
+              // Ctrl+Enter (Cmd+Enter on Mac) analyses without reaching for the mouse.
+              if (e.key === "Enter" && (e.ctrlKey || e.metaKey) && d.text.trim() && !loading) {
+                e.preventDefault();
+                run();
+              }
+            }}
+            aria-describedby="req-help"
           />
-          <div className="mt-1 flex justify-between text-xs text-muted">
-            <span>One request at a time. Remove names and phone numbers before pasting.</span>
+          <div className="mt-1 flex justify-between gap-2 text-xs text-muted">
+            <span id="req-help">One request at a time. Remove names and phone numbers before pasting. Tip: Ctrl+Enter to analyse.</span>
             <span>
               {d.text.length.toLocaleString()} / {MAX_CHARS.toLocaleString()}
             </span>
@@ -217,7 +238,9 @@ export default function Home() {
             </Button>
             {aiOn === false && <span className="text-xs text-warn">AI step is off (no key set): rule checks only.</span>}
           </div>
+          {loading && <LoadingSteps />}
         </section>
+        <HowItWorks />
         <PrivacyNote />
       </main>
     );
@@ -241,7 +264,10 @@ export default function Home() {
         </div>
       </div>
 
-      <div className="mt-3 rounded-lg bg-ink px-4 py-2 text-sm text-white">
+      <h2 ref={resultsHeading} tabIndex={-1} className="sr-only">
+        Results: {live?.counts.confirmed ?? 0} confirmed, {live?.counts.unclear ?? 0} unclear, {live?.counts.missing ?? 0} missing
+      </h2>
+      <div className="mt-3 rounded-lg bg-ink px-4 py-2 text-sm text-white" aria-live="polite">
         <b>Draft.</b> Check it before sending. Every Confirmed item shows the client’s exact words.
         {a.mode === "ai" ? (
           <span className="ml-2 opacity-75">
@@ -256,7 +282,7 @@ export default function Home() {
       ))}
 
       <div className="mt-4 grid gap-4 lg:grid-cols-[2fr_3fr]">
-        <section className="no-print h-fit rounded-xl border border-line bg-white p-4" aria-label="Original request">
+        <section className="no-print h-fit min-w-0 rounded-xl border border-line bg-white p-4" aria-label="Original request">
           <h2 className="mb-2 text-xs font-bold uppercase tracking-wider text-muted">Original request (read-only)</h2>
           <RequestView
             text={a.request}
@@ -278,8 +304,8 @@ export default function Home() {
           <ChecksPanel analysis={a} items={live?.items ?? d.items} />
         </section>
 
-        <section aria-label="Review">
-          <div className="no-print mb-3 flex gap-1 border-b border-line" role="tablist">
+        <section aria-label="Review" className="min-w-0">
+          <div className="no-print mb-3 flex gap-1 overflow-x-auto whitespace-nowrap border-b border-line" role="tablist">
             {(
               [
                 ["review", `Review`],

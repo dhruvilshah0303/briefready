@@ -172,10 +172,23 @@ export function ReviewTab({
   onAdd: (item: Omit<Item, "id">) => void;
 }) {
   const [filter, setFilter] = useState<Filter>("all");
+  const [showMissing, setShowMissing] = useState(false);
   const count = (l: Label) => items.filter((i) => i.label === l).length;
-  const shown = items
-    .filter((i) => filter === "all" || i.label === filter)
-    .sort((a, b) => (a.label === "missing" ? 1 : 0) - (b.label === "missing" ? 1 : 0));
+  const groups: Array<{ label: Label; title: string }> = [
+    { label: "confirmed", title: "✓ Confirmed: the client said this" },
+    { label: "unclear", title: "? Unclear: mentioned, but vague" },
+    { label: "missing", title: "○ Missing: nobody has decided yet" },
+  ];
+  const card = (i: Item) => (
+    <ItemCard
+      key={i.id}
+      item={i}
+      selected={selected === i.id}
+      onSelect={() => onSelect(i.id)}
+      onChange={(p) => onChange(i.id, p)}
+      onDelete={() => onDelete(i.id)}
+    />
+  );
 
   return (
     <div>
@@ -192,18 +205,32 @@ export function ReviewTab({
           </button>
         ))}
       </div>
-      <ul className="space-y-2">
-        {shown.map((i) => (
-          <ItemCard
-            key={i.id}
-            item={i}
-            selected={selected === i.id}
-            onSelect={() => onSelect(i.id)}
-            onChange={(p) => onChange(i.id, p)}
-            onDelete={() => onDelete(i.id)}
-          />
-        ))}
-      </ul>
+      {filter === "all" ? (
+        groups.map((g) => {
+          const list = items.filter((i) => i.label === g.label);
+          if (!list.length) return null;
+          const collapsed = g.label === "missing" && !showMissing && !list.some((i) => i.id === selected);
+          return (
+            <section key={g.label} className="mb-4" aria-label={g.title}>
+              <h3 className="mb-2 text-xs font-bold uppercase tracking-wider text-muted">
+                {g.title} ({list.length})
+              </h3>
+              {collapsed ? (
+                <button
+                  className="w-full rounded-lg border border-dashed border-bad/40 bg-white py-2 text-sm font-semibold text-bad hover:bg-bad-bg"
+                  onClick={() => setShowMissing(true)}
+                >
+                  Show {list.length} missing decisions: {list.map((i) => i.title.replace(" (who provides it)", "")).join(", ")}
+                </button>
+              ) : (
+                <ul className="space-y-2">{list.map(card)}</ul>
+              )}
+            </section>
+          );
+        })
+      ) : (
+        <ul className="space-y-2">{items.filter((i) => i.label === filter).map(card)}</ul>
+      )}
       <div className="mt-3">
         <AddNote onAdd={onAdd} />
       </div>

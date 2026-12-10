@@ -41,6 +41,22 @@ mark.hl-unclear { background: var(--color-warn-bg); border-bottom: 2px dashed va
 mark.hl-selected { outline: 2px solid var(--color-orange); outline-offset: 1px; border-radius: 2px; }
 mark { cursor: pointer; padding: 0 1px; border-radius: 2px; }
 
+.skip-link {
+  position: absolute;
+  left: -9999px;
+  top: 8px;
+  background: var(--color-teal);
+  color: white;
+  padding: 6px 12px;
+  border-radius: 8px;
+  z-index: 50;
+}
+.skip-link:focus { left: 8px; }
+
+@media (prefers-reduced-motion: reduce) {
+  * { scroll-behavior: auto !important; transition: none !important; animation: none !important; }
+}
+
 @media print {
   .no-print { display: none !important; }
   body { background: white; }

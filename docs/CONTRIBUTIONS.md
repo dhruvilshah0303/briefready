@@ -23,6 +23,7 @@
 - Questions tab: top 5, show more, reorder, edit, copy as message (`src/components/QuestionsTab.tsx`)
 - *How we checked this* panel and “try to fool it” tester (`src/components/ChecksPanel.tsx`)
 - Client reply tab and *What changed* view (`src/components/ReplyTab.tsx`)
+- Usability pass: “How it works” steps and loading progress (`HowItWorks.tsx`, `LoadingSteps.tsx`), review list grouped by label with Missing collapsed, Ctrl+Enter shortcut, focus moved to results, skip link, reduced-motion support, scrollable tabs on phones, app icon, 404 page
 - Visual design, mobile layout, accessibility
 - User testing sessions and write-up (`docs/USER_TESTING.md`)
 

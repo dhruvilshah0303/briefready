@@ -46,6 +46,7 @@
 - **Built a simple Improvement ③** (planned for Round 3): paste the client’s reply → quote-checked against the reply → decisions update → *What changed* view.
 - **Deliverable rule:** in one live run the AI didn’t return “website” as the deliverable, so the brief said “To be confirmed”. A plain rule now adds it when the AI forgets.
 - **CI:** GitHub Actions runs type check, tests, evaluation and build on every push.
+- **Usability pass (Hetavi):** “How it works” on the start screen, step-by-step loading progress, review list grouped into Confirmed / Unclear / Missing (Missing collapsed so the list is shorter), Ctrl+Enter to analyse, keyboard focus moves to the results, skip link, reduced-motion support, tabs that scroll on phones, app icon and a 404 page.
 
 ## Next (Round 3)
 
