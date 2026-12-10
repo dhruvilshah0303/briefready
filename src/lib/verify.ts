@@ -47,7 +47,11 @@ export function addedFacts(title: string, quotes: string[]): string[] {
 export function locateQuotes(request: string, quotes: string[]): Span[] | null {
   const hay = normalise(request);
   const sentences = splitSentences(request);
-  const pieces = quotes.map(normaliseString).filter(Boolean);
+  // "Build a ... website" means two pieces with a gap: "Build a" + "website".
+  const pieces = quotes
+    .flatMap((q) => q.split(/\s*(?:\.{3,}|…)\s*/))
+    .map(normaliseString)
+    .filter(Boolean);
   if (pieces.length === 0) return null;
 
   const search = (k: number, from: number, prevSentence: number | null): Span[] | null => {

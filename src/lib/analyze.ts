@@ -168,8 +168,8 @@ export async function analyze(raw: string, opts: AnalyzeOptions): Promise<Analys
 
   if (mode === "rules") items = ruleOnlyItems(request);
 
-  // If the AI forgot the main deliverable ("website", "app"...), our own rule adds it.
-  if (!items.some((i) => i.decision === "deliverable")) {
+  // If the AI forgot the main deliverable ("website", "app"...) or it couldn't be confirmed, our own rule adds it.
+  if (!items.some((i) => i.decision === "deliverable" && i.label === "confirmed")) {
     const d = deliverableItem(request);
     if (d) items.push(d);
   }

@@ -44,7 +44,7 @@ AI suggests item + quote
 Separately: any checklist decision with nothing found      → Missing → becomes a question
 ```
 
-Matching ignores capital letters, curly vs straight quotes, punctuation and extra spaces, and only matches whole words. A quote may have up to three pieces; they must appear in order, each in the same or the next sentence.
+Matching ignores capital letters, curly vs straight quotes, punctuation and extra spaces, and only matches whole words. A quote may have up to three pieces; they must appear in order, each in the same or the next sentence. If the AI shortens a quote with “...” (e.g. “Build a ... website”), the gap splits it into pieces that are each checked. We found this case in live testing.
 
 ## Modules
 
@@ -98,6 +98,6 @@ A quote copied from the *original request* can’t confirm anything in a reply, 
 ## Reliability
 
 - **CI:** GitHub Actions runs the type check, tests, evaluation and production build on every push.
-- **25 unit tests** (`tests/engine.test.ts`) cover quote matching, multi-piece quotes, partial-word rejection, added-fact detection, vague words (incl. Hinglish), the clash check, rule-only fallback, prompt injection, the brief never containing invented details, the reply round trip, downgrade tracking and the deliverable rule.
+- **27 unit tests** (`tests/engine.test.ts`) cover quote matching, multi-piece quotes, partial-word rejection, added-fact detection, vague words (incl. Hinglish), the clash check, rule-only fallback, prompt injection, the brief never containing invented details, the reply round trip, downgrade tracking and the deliverable rule.
 - **Evaluation script** (`npm run eval`) runs every sample and fails if any Confirmed item lacks a verified quote. Current result: **0**.
 - **Timeouts and fallbacks:** 12 s per AI call. If the main model is busy (HTTP 429/503) we go straight to the fallback model; other errors get one retry. If both fail, rule-only mode.

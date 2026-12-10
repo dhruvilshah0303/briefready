@@ -77,7 +77,7 @@ npm run dev                    # http://localhost:3000
 Without a key the app still works in **rule-only mode** (vague words, dates, amounts, checklist), and shows a “Limited analysis” notice.
 
 ```bash
-npm test        # 25 unit tests for the engine and the reply round trip
+npm test        # 27 unit tests for the engine and the reply round trip
 npm run eval    # runs every sample; fails if any Confirmed item lacks a verified quote
 npm run build   # production build
 ```

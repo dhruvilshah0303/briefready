@@ -47,6 +47,12 @@ describe("quote check (Improvement ①)", () => {
     expect(locateQuotes(bakery, ["small bakery", "Budget is tight"])).toBeNull(); // too far apart
   });
 
+  it("treats '...' in a quote as a gap between pieces", () => {
+    expect(locateQuotes("Build a modern website quickly.", ["Build a ... website"])).not.toBeNull();
+    expect(locateQuotes("Build a modern website quickly.", ["Build a … website"])).not.toBeNull();
+    expect(locateQuotes("Build a modern website quickly.", ["website ... Build"])).toBeNull(); // wrong order
+  });
+
   it("does not match part of a word", () => {
     expect(locateQuotes("We need a website", ["web"])).toBeNull();
   });
@@ -176,6 +182,16 @@ describe("full pipeline", () => {
     const userItem: Item = aiItem({ id: "u1", decision: "budget", title: "₹20,000", source: "user", edited: true, verified: false });
     const r = recompute(a.request, [...a.items, userItem]);
     expect(r.items.some((i) => i.decision === "budget" && i.label === "missing")).toBe(false);
+  });
+
+  it("adds a confirmed deliverable by rule when the AI's deliverable couldn't be verified", async () => {
+    const a = await analyze("Build a modern website quickly.", {
+      extractor: fake({
+        projectType: "website",
+        items: [{ decision: "deliverable", title: "A website", label: "confirmed", quotes: ["Build a new website"], reason: "" }],
+      }),
+    });
+    expect(a.items.some((i) => i.decision === "deliverable" && i.label === "confirmed" && i.source === "rules")).toBe(true);
   });
 
   it("ignores instructions hidden in the request", async () => {
