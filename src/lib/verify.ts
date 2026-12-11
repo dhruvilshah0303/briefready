@@ -5,7 +5,7 @@
 
 import type { Item, Span } from "./types";
 import { findAll, normalise, normaliseString, sentenceIndexAt, splitSentences, toOriginal } from "./text";
-import type { VagueResult } from "./rules";
+import { findFacts, type VagueResult } from "./rules";
 
 // A short list of service names the check looks for in item titles.
 export const SERVICES = [
@@ -117,4 +117,18 @@ export function verifyItem(item: Item, request: string, vague: VagueResult[]): V
     }
   }
   return { item: next, downgraded: false };
+}
+
+/**
+ * A Confirmed deadline, budget or page count must say the actual value. If the AI's
+ * title is generic (“Budget amount”, “Deadline date”), use the fact from its quote
+ * instead, so the brief reads “Budget: 10000”, not “Budget amount”.
+ */
+export function specificTitle(item: Item, text: string): string {
+  if (item.label !== "confirmed" || !["deadline", "budget", "pages"].includes(item.decision)) return item.title;
+  if (factTokens(item.title).length > 0) return item.title;
+  const fact = findFacts(text).find(
+    (f) => f.decision === item.decision && item.spans.some((s) => s.start < f.end && s.end > f.start),
+  );
+  return fact ? fact.title : item.title;
 }

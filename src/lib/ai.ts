@@ -31,7 +31,7 @@ Rules:
 - label "confirmed" = stated directly and specifically (e.g. "show our menu").
 - label "unclear" = mentioned but vague, subjective, uncertain or open to more than one reading (e.g. "modern", "quickly", "on Instagram somehow", "budget is tight").
 - Do NOT list things the request does not mention. Missing details are found by other code.
-- If the request says who the client is or what the business does (e.g. "we run a small bakery"), include one "goal" item for it.
+- If the request says who the client is or what the business does (e.g. "we run a small bakery"), include one "goal" item for it. Its title names the client or business (e.g. "Small bakery in Nadiad", "Multispeciality hospital"), not the thing to build; put the thing to build in a separate "deliverable" item.
 - Use "pages" ONLY when the client names specific pages/screens or a number of pages. Showing information (a menu, prices, a gallery) is a "features" item, not a page.
 - "decision" is the topic: goal (who the client is / what the site is for), pages, features, content (who provides text/photos/logo), design, deadline, budget, hosting (domain/hosting), services (payments, social media, WhatsApp, maps...), signoff (who approves), done (definition of done), support (after launch), deliverable (the main thing to build, e.g. "website", "logo").
 - "reason" is one short sentence explaining the label.

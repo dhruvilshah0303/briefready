@@ -73,7 +73,7 @@ export const CHECKLIST: DecisionDef[] = [
     ask: "Do you have a style in mind? Links to 2–3 websites you like would help a lot.",
     askUnclear: "You said {q}. Could you share 2–3 websites you like, so we mean the same thing?",
     examples: ["I’ll send links", "Use our brand colours", "Up to you"],
-    keywords: /\b(design|look|style|colou?rs?|theme|layout|font|brand)\b/i,
+    keywords: /\b(design|look|style|colou?rs?|theme|layout|font|branding|brand colou?rs?|brand guidelines)\b/i,
   },
   {
     id: "deadline",

@@ -61,6 +61,10 @@
 
 - **First client test** (details in `docs/USER_TESTING.md`): a cloud-kitchen app request exposed four problems — “four” vs “4” treated as an added fact, a 4-hour deadline treated as normal, “fully functional” not flagged, and “site” wording for an app. All four fixed; the request is now a test.
 
+- **Second client test** (hospital website): Features showed as settled although the list ended in “etc”, so nothing asked for the rest of the list. A decision with an open vague item now stays “unclear” until the client replies; the goal title now names the client, not the deliverable.
+
+- **Third client test** (clothing brand): the brief showed “Budget amount” and “Deadline date” instead of the values, because the AI's titles were generic. Confirmed budget/deadline/page items now always show the real value from the quote; “budget is of 10000” is recognised as an amount.
+
 ## Next (Round 3)
 
 - Improvement ③ polish: highlight answered words in the reply, undo a reply, test on real client replies.

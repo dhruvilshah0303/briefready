@@ -193,8 +193,15 @@ export function findFacts(text: string): Fact[] {
       facts.push({ decision, start: m.index, end: m.index + t.length, text: t, title: title(t) });
     }
   };
-  add(DATE_RE, "deadline", (s) => `Deadline: ${s}`);
+  add(DATE_RE, "deadline", (s) => `Deadline: ${s.replace(new RegExp(`\\b(${MONTHS})\\b`, "gi"), (w) => w.charAt(0).toUpperCase() + w.slice(1).toLowerCase())}`);
   add(MONEY_RE, "budget", (s) => `Budget: ${s}`);
+  // “budget is of 10000”: a plain number right after the word budget.
+  for (const m of text.matchAll(/\bbudget\b[^.\d\n]{0,20}?(\d{1,3}(?:,\d{2,3})+|\d{4,})\b/gi)) {
+    const start = m.index! + m[0].length - m[1].length;
+    const end = start + m[1].length;
+    if (facts.some((f) => f.decision === "budget" && start < f.end && end > f.start)) continue;
+    facts.push({ decision: "budget", start, end, text: m[1], title: `Budget: ${m[1]}` });
+  }
   add(PAGECOUNT_RE, "pages", (s) => `Pages: ${s}`);
   return facts;
 }

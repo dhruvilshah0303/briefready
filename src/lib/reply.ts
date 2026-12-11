@@ -8,7 +8,7 @@ import type { Extractor } from "./ai";
 import { CHECKLIST } from "./checklist";
 import { cleanRequest, makeId, MAX_CHARS, splitSentences } from "./text";
 import { findFacts, findVague, stripVague } from "./rules";
-import { verifyItem } from "./verify";
+import { specificTitle, verifyItem } from "./verify";
 
 export interface ReplyAnalysis {
   mode: "ai" | "rules";
@@ -54,7 +54,7 @@ export async function analyzeReply(
           reply,
           vague,
         );
-        if (v.item.label === "confirmed") v.item.title = stripVague(v.item.title);
+        if (v.item.label === "confirmed") v.item.title = specificTitle({ ...v.item, title: stripVague(v.item.title) }, reply);
         items.push(v.item);
       }
     } catch (e) {

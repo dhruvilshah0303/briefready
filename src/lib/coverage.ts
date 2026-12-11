@@ -10,11 +10,18 @@ import { makeId } from "./text";
 export function decisionStates(items: Item[]): DecisionState[] {
   return CHECKLIST.map((d) => {
     const mine = items.filter((i) => i.decision === d.id && i.label !== "missing");
-    const status = mine.some((i) => i.label === "confirmed")
-      ? "settled"
-      : mine.some((i) => i.label === "unclear")
-        ? "unclear"
-        : "missing";
+    const confirmed = mine.filter((i) => i.label === "confirmed");
+    const open = mine.filter((i) => i.label === "unclear" && !i.tension);
+    // A later answer (client reply or the user's own edit) settles a decision even if the
+    // request was vague. From the request alone, “doctors’ names, beds availability, etc”
+    // is only partly settled: the “etc” still needs an answer.
+    const answeredLater = confirmed.some((i) => i.source === "reply" || i.source === "user" || i.edited);
+    const status =
+      confirmed.length && (answeredLater || open.length === 0)
+        ? "settled"
+        : confirmed.length || open.length
+          ? "unclear"
+          : "missing";
     return { id: d.id, title: d.title, status, itemIds: mine.map((i) => i.id) };
   });
 }

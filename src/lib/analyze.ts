@@ -5,7 +5,7 @@ import type { Analysis, DecisionId, Item } from "./types";
 import { CHECKLIST } from "./checklist";
 import { cleanRequest, makeId, MAX_CHARS } from "./text";
 import { findFacts, findMentions, findVague, stripVague, type VagueResult } from "./rules";
-import { verifyItem } from "./verify";
+import { specificTitle, verifyItem } from "./verify";
 import { decisionStates, missingItems, tensionItem } from "./coverage";
 import { buildQuestions } from "./questions";
 import { composeBrief } from "./brief";
@@ -152,7 +152,7 @@ export async function analyze(raw: string, opts: AnalyzeOptions): Promise<Analys
           source: "request",
         };
         const v = verifyItem(suggested, request, vague);
-        if (v.item.label === "confirmed") v.item.title = stripVague(v.item.title);
+        if (v.item.label === "confirmed") v.item.title = specificTitle({ ...v.item, title: stripVague(v.item.title) }, request);
         aiSuggested++;
         if (v.item.verified) verifiedQuotes++;
         if (v.downgraded) downgraded++;

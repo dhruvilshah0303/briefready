@@ -8,6 +8,9 @@ import type { DecisionState, Item, Question } from "./types";
 export const SHOW_FIRST = 5;
 export const MAX_QUESTIONS = 8;
 
+// Words that leave a list open: “doctors’ names, beds availability, etc”.
+const OPEN_LIST = /^(etc|and so on|and more|a few|several|lots of|a lot of|kuch)$/i;
+
 const clean = (q: string) => q.trim().replace(/[.,!?;:]+$/, "");
 
 /** The client's words for a question, or null if they're too long to quote nicely. */
@@ -42,10 +45,20 @@ export function buildQuestions(items: Item[], states: DecisionState[]): Question
     const related = items.filter((i) => s.itemIds.includes(i.id) && i.label === "unclear" && !i.tension);
     const quoted = related.length ? quoteList(related) : null;
     const short = s.id === "deadline" && related.some((i) => i.quotes.some(isShortTime));
+    const listed = items
+      .filter((i) => s.itemIds.includes(i.id) && i.label === "confirmed")
+      .flatMap((i) => i.quotes.map((q) => clean(q).replace(/^(including|include|with|like|and|also)\s+/i, "")))
+      .filter((q) => q.length <= 45)
+      .slice(0, 3);
+    const openList = s.id === "features" && related.length > 0 && related.every((i) => i.quotes.every((q) => OPEN_LIST.test(clean(q))));
     const text = forNoun(
       short && quoted
         ? `You mentioned ${quoted}. That is very little time. What must be ready by then (a first demo, or the full ${noun}), and by what date do you need everything?`
-        : quoted
+        : openList && listed.length
+          ? `You listed ${listed.map((q) => `“${q}”`).join(", ")} and then ${quoted}. What else should the ${noun} show or let people do? A full list helps us quote correctly.`
+          : openList && quoted
+            ? `You wrote ${quoted}. Which features do you need exactly? A full list helps us quote correctly.`
+            : quoted
           ? def.askUnclear.replace("{q}", quoted)
           : def.ask,
       noun,

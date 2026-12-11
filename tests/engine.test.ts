@@ -241,6 +241,47 @@ describe("full pipeline", () => {
     }
   });
 
+  it("keeps Features open when the client's list ends with “etc” (second client test)", async () => {
+    const t = "We need an website for our multispeciality hospital before 15th december including doctos name, beds availability, etc";
+    const ai = fake({
+      projectType: "website",
+      items: [
+        { decision: "goal", title: "Multispeciality hospital", label: "confirmed", quotes: ["our multispeciality hospital"], reason: "" },
+        { decision: "deadline", title: "Before 15th December", label: "confirmed", quotes: ["before 15th december"], reason: "" },
+        { decision: "features", title: "Doctors' names and beds availability", label: "confirmed", quotes: ["including doctos name", "beds availability"], reason: "" },
+      ],
+    });
+    const a = await analyze(t, { extractor: ai });
+    expect(a.decisions.find((d) => d.id === "features")!.status).toBe("unclear");
+    const q = a.questions.find((x) => x.decision === "features")!;
+    expect(q.text).toMatch(/You listed “doctos name”, “beds availability” and then “etc”/);
+    // The brief keeps what was confirmed.
+    expect(a.items.some((i) => i.decision === "features" && i.label === "confirmed")).toBe(true);
+    // Once the client replies with the full list, Features is settled.
+    const reply: Item = aiItem({ id: "r1", decision: "features", title: "Doctors, beds, OPD timings", source: "reply", quotes: ["OPD timings"] });
+    expect(recompute(a.request, [...a.items, reply]).decisions.find((d) => d.id === "features")!.status).toBe("settled");
+  });
+
+  it("puts the real values in the brief, not generic AI titles (third client test)", async () => {
+    const t = "i need a website for my clothing brand named MAX , budget is of 10000, deadline is 20 december";
+    const ai = fake({
+      projectType: "website",
+      items: [
+        { decision: "deliverable", title: "Website build", label: "confirmed", quotes: ["i need a website"], reason: "" },
+        { decision: "budget", title: "Budget amount", label: "confirmed", quotes: ["budget is of 10000"], reason: "" },
+        { decision: "deadline", title: "Deadline date", label: "confirmed", quotes: ["deadline is 20 december"], reason: "" },
+      ],
+    });
+    for (const extractor of [ai, null]) {
+      const a = await analyze(t, { extractor });
+      const row = (k: string) => a.brief.fields.find((f) => f.label === k)!.value;
+      expect(row("Budget")).toBe("10000");
+      expect(row("Deadline")).toBe("20 December");
+      // “clothing brand” is the business, not a design choice
+      expect(a.items.some((i) => i.decision === "design" && i.label === "unclear")).toBe(false);
+    }
+  });
+
   it("treats “four” and “4” as the same fact", () => {
     expect(addedFacts("Within four hours", ["within 4 hours"])).toEqual([]);
     expect(addedFacts("2 pages", ["two pages"])).toEqual([]);
