@@ -31,7 +31,8 @@ export const BUSINESS_PACKS: BusinessPack[] = [
         decision: "features",
         text: "How should orders reach you: on the {noun} itself, on WhatsApp, or through Swiggy/Zomato? And who handles delivery?",
         examples: ["Orders on the {noun}, our own delivery", "WhatsApp orders", "Only Swiggy/Zomato links"],
-        answered: /\b(swiggy|zomato|deliver(y|ies|ed)?|whatsapp order|order (online|on whatsapp)|pick ?up)\b/i,
+        // “food delivery app” names the product; it doesn't say how orders arrive or who delivers.
+        answered: /\b(swiggy|zomato|own delivery|delivery (partners?|boys?|staff|team)|we deliver|we will deliver|dunzo|porter|whatsapp orders?|orders? (on|via) whatsapp|pick ?up)\b/i,
       },
       {
         id: "q-biz-food-menu",
@@ -80,7 +81,7 @@ export const BUSINESS_PACKS: BusinessPack[] = [
         decision: "services",
         text: "How should customers buy: pay online and get it delivered, or message you on WhatsApp/Instagram to order?",
         examples: ["Pay online + delivery", "WhatsApp/Instagram orders", "Both"],
-        answered: /\b(pay(ment)? online|upi|razorpay|cash on delivery|cod|whatsapp|instagram order|shipping|deliver(y|ed)?)\b/i,
+        answered: /\b(pay(ment)? online|online payments?|upi|razorpay|cash on delivery|cod|whatsapp orders?|instagram orders?|shipping|courier)\b/i,
       },
     ],
   },

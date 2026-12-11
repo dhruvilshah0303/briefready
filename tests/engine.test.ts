@@ -285,6 +285,11 @@ describe("full pipeline", () => {
   it("adds business-type questions that testers asked for, and drops them once answered", async () => {
     const qs = async (t: string) => (await analyze(t, { extractor: null })).questions;
     const food = await qs("i want to create a fully functional food delivery app within 4 hours for my cloud kitchen");
+    // a confirmed “food delivery app” names the product; it must not hide the orders/delivery question
+    const foodAi = await analyze("i want to create a fully functional food delivery app within 4 hours for my cloud kitchen", {
+      extractor: fake({ projectType: "app", items: [{ decision: "deliverable", title: "Food delivery app", label: "confirmed", quotes: ["food delivery app"], reason: "" }] }),
+    });
+    expect(foodAi.questions.some((q) => q.id === "q-biz-food-orders")).toBe(true);
     expect(food.some((q) => q.business === "For food businesses" && /Swiggy\/Zomato/.test(q.text) && /on the app itself/.test(q.text))).toBe(true);
     const hospital = await qs("We need an website for our multispeciality hospital before 15th december including doctos name, beds availability, etc");
     expect(hospital.filter((q) => q.business === "For clinics and hospitals").map((q) => q.id)).toEqual([
