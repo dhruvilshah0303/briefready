@@ -1,10 +1,11 @@
 # User testing
 
-> **Status:** test plan ready. Fill in the results table with **real** sessions before submitting. Don’t add made-up feedback.
+> **Status:** 3 real sessions done (10–11 Dec 2026). Each tester typed their own request on the live site; feedback below is in their own words.
 
 ## Who
 
-3–5 people who have done paid freelance work (web, app or design), for example seniors or classmates at CHARUSAT.
+**Planned:** 3–5 people who have done paid freelance work.
+**Actually tested:** 3 small business owners, the *client* side: the people who write these vague requests. They typed a real request for their own business and, in session 3, a client reply. Testing with freelancers is still on our list.
 
 ## Session (about 10 minutes each)
 
@@ -25,15 +26,17 @@
 
 | # | Who (role, experience) | Task done? | Ease (1–5) | Wrong labels found | Would use? | Main comment | What we changed |
 |---|---|---|---|---|---|---|---|
-| 1 | _(fill in: role, experience)_ | Pasted their own request: a food delivery app for a cloud kitchen | _(fill in)_ | 4 problems (see session 1 notes) | _(fill in)_ | _(fill in: their words)_ | 4 fixes, commit “Fix issues from first client test” |
-| 2 | _(fill in: role, experience)_ | Pasted their own request: a hospital website | _(fill in)_ | 1 problem, 1 rough edge (see session 2 notes) | _(fill in)_ | _(fill in: their words)_ | 2 fixes, commit “Fix issues from second client test” |
-| 3 | _(fill in: role, experience)_ | Pasted their own request (clothing brand website), then a client reply with the pages | _(fill in)_ | 2 problems (see session 3 notes) | _(fill in)_ | _(fill in: their words)_ | 2 fixes, commit “Fix issues from third client test” |
+| 1 | Runs a small cloud kitchen; manages orders, some small business projects | Pasted their own request: a food delivery app for a cloud kitchen | 4/5 | 4 problems (see session 1 notes) | Yes | “It saves time by putting everything in one place. I’d like to see a little more clarity around order management and delivery features.” | 4 fixes, commit “Fix issues from first client test” |
+| 2 | Hospital administrative work; basic idea of hospital websites and services | Pasted their own request: a hospital website | 4/5 | 1 problem, 1 rough edge (see session 2 notes) | Maybe | “I found it quite useful, especially for understanding what is included in a project. The interface could be a little more straightforward, but overall it’s a good concept.” | 2 fixes, commit “Fix issues from client tests 2 and 3” |
+| 3 | Small clothing business; handles products, customers and online selling | Pasted their own request (clothing brand website), then a client reply with the pages | 5/5 | 2 problems (see session 3 notes) | Yes | “I liked that it doesn’t make things unnecessarily complicated. It gives a clear idea of what needs to be done before starting.” | 2 fixes, commit “Fix issues from client tests 2 and 3” |
 
 ## Session notes
 
 ### Session 1: client test on the live site (10 Dec 2026)
 
 **Request they typed:** “i want to create a fully functional food delivery app within 4 hours for my cloud kitchen”
+
+Screenshots (before our fixes): [review](user-testing/session1-cloud-kitchen-review.png) · [questions](user-testing/session1-cloud-kitchen-questions.png)
 
 **What went wrong (seen in their screenshots):**
 1. Gemini confirmed the deadline as “Within four hours”. Our quote check moved it to Unclear, but for the wrong reason: it thought “four” was a detail the client didn’t write, because the client wrote “4”.
@@ -52,6 +55,8 @@
 
 **Request they typed:** “We need an website for our multispeciality hospital before 15th december including doctos name, beds availability, etc”
 
+Screenshots (before our fixes): [review](user-testing/session2-hospital-review.png) · [questions](user-testing/session2-hospital-questions.png)
+
 **What worked (seen in their screenshots):** Gemini’s 3 suggestions all passed the quote check, including the misspelt “doctos name”. The deadline “before 15th december” was confirmed, “etc” was flagged as vague, and the brief only filled in confirmed fields.
 
 **What went wrong:**
@@ -68,6 +73,8 @@
 **Request they typed:** “i need a website for my clothing brand named MAX , budget is of 10000, deadline is 20 december”
 **Client reply they pasted:** “Pages: HOME,Menu, Contact Details”
 
+Screenshots (before our fixes): [review](user-testing/session3-clothing-review.png) · [brief](user-testing/session3-clothing-brief.png) · [client reply](user-testing/session3-clothing-reply.png)
+
 **What worked (seen in their screenshots):** all 4 of Gemini’s suggestions passed the quote check. Budget and deadline were confirmed. The client reply moved Pages from missing to settled, and the “What changed” box showed it with the client’s words.
 
 **What went wrong:**
@@ -81,4 +88,12 @@
 
 ## Summary
 
-All 3 testers got a brief and a question list from their own real request, and every Confirmed item passed the quote check. Each session also exposed a weakness: very short deadlines and number words (session 1), open lists ending in “etc” (session 2), and generic AI titles hiding values in the brief (session 3). We fixed each one the same day and added the request as a test. _(Add the testers’ own feedback here once rows 1–3 are filled in.)_
+All 3 testers got a brief and a question list from their own real request, and every Confirmed item passed the quote check. Each session also exposed a weakness: very short deadlines and number words (session 1), open lists ending in “etc” (session 2), and generic AI titles hiding values in the brief (session 3). We fixed each one the same day and added the request as a test.
+
+**What the testers said:** ease scores were 4, 4 and 5 out of 5; two would use it, one maybe. All three said it helps to see everything in one place before starting. The same request came from all three: **questions specific to their business** (order management and delivery for the cloud kitchen; patient registration and appointment booking for the hospital; sizes, stock and orders for the clothing brand). One tester was unsure which features were final and which were only suggestions, and one found the interface could be more straightforward.
+
+**What we changed from their feedback:**
+- *“Unsure which features were finalized and which were just suggestions”* (tester 1): the Review tab now says, above the list, that only ✓ Confirmed items are the client’s own words and everything Unclear or Missing still needs an answer.
+- *“The interface could be a little more straightforward”* (tester 2): on phones, the “How we checked this” panel now starts folded, so the results come first.
+
+**What we’ll do next:** a short set of business-type questions (food and delivery, healthcare, clothing and retail), which all three testers asked for.

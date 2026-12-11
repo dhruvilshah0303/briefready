@@ -193,6 +193,12 @@ export function ReviewTab({
   return (
     <div>
       <CoverageMap decisions={decisions} />
+      {/* Tester feedback (session 1): “unsure which features were finalized and which were just suggestions”. */}
+      <p className="mb-3 rounded-lg bg-white px-3 py-2 text-xs text-ink-2 ring-1 ring-line">
+        <b className="text-ok">✓ Confirmed</b> = the client wrote it (their exact words are shown).{" "}
+        <b className="text-warn">? Unclear</b> and <b className="text-bad">○ Missing</b> still need an answer from the client. Nothing
+        else is final yet.
+      </p>
       <div className="mb-3 flex flex-wrap gap-2" role="group" aria-label="Filter items">
         {(["all", "confirmed", "unclear", "missing"] as Filter[]).map((f) => (
           <button

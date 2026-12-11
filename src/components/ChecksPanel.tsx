@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import type { Analysis, Item } from "@/lib/types";
 import { verifyItem } from "@/lib/verify";
 import { findVague } from "@/lib/rules";
@@ -12,10 +12,20 @@ export function ChecksPanel({ analysis, items }: { analysis: Analysis; items: It
   const downgraded = items.filter((i) => i.downgraded && !i.edited);
   const fromRules = items.filter((i) => i.source === "rules").length;
   const fromChecklist = items.filter((i) => i.source === "checklist").length;
+  // Tester feedback (session 2): the screen “could be a little more straightforward”.
+  // On phones this panel starts folded so the results come first; on wider screens it starts open.
+  const [open, setOpen] = useState(true);
+  useEffect(() => {
+    if (window.matchMedia("(max-width: 767px)").matches) setOpen(false);
+  }, []);
 
   return (
-    <section className="mt-4 border-t border-line pt-3" aria-label="How we checked this">
-      <h2 className="mb-2 font-serif text-base font-semibold text-teal">How we checked this</h2>
+    <details
+      className="mt-4 border-t border-line pt-3"
+      open={open}
+      onToggle={(e) => setOpen((e.currentTarget as HTMLDetailsElement).open)}
+    >
+      <summary className="mb-2 cursor-pointer font-serif text-base font-semibold text-teal">How we checked this</summary>
       <ul className="space-y-1 text-sm">
         {analysis.mode === "ai" ? (
           <>
@@ -49,7 +59,7 @@ export function ChecksPanel({ analysis, items }: { analysis: Analysis; items: It
         </ul>
       )}
       <FoolTheCheck request={analysis.request} items={items} />
-    </section>
+    </details>
   );
 }
 

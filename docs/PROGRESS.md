@@ -65,6 +65,8 @@
 
 - **Third client test** (clothing brand): the brief showed “Budget amount” and “Deadline date” instead of the values, because the AI's titles were generic. Confirmed budget/deadline/page items now always show the real value from the quote; “budget is of 10000” is recognised as an amount.
 
+- **Tester feedback applied:** a one-line legend on the Review tab saying only ✓ Confirmed items are the client’s words (tester 1 was unsure what was final), and the “How we checked this” panel starts folded on phones (tester 2 wanted a simpler screen). Screenshots from all three sessions are in `docs/user-testing/`.
+
 ## Next (Round 3)
 
 - Improvement ③ polish: highlight answered words in the reply, undo a reply, test on real client replies.
