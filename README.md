@@ -17,6 +17,25 @@ Our one rule: **quote it or ask it.** If a detail can’t be quoted from the cli
 - **User testing:** [docs/USER_TESTING.md](docs/USER_TESTING.md)
 - **Who did what:** [docs/CONTRIBUTIONS.md](docs/CONTRIBUTIONS.md)
 
+### Round 2 requirements: where to find each one
+
+| Requirement | Where |
+|---|---|
+| Functional product | Live site above. Works with the AI on, and in rule-only mode without it |
+| Public repository | This repo, with full commit history and CI on every push |
+| Deployed link / demonstration | https://briefready-dusky-six.vercel.app/ and the 74-second demo video above |
+| Architecture and main technical decisions | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) |
+| APIs, AI models, datasets, libraries, templates, external services | [APIs, models, libraries and services used](#apis-models-libraries-and-services-used) below |
+| Evidence of user testing | [docs/USER_TESTING.md](docs/USER_TESTING.md): 3 real sessions, testers’ own feedback, [screenshots](docs/user-testing/), and what we changed |
+| Each team member’s contribution | [docs/CONTRIBUTIONS.md](docs/CONTRIBUTIONS.md) |
+
+### Try it in 2 minutes
+
+1. Open the live site and click **Bakery website**, then **Analyse request**.
+2. On the left, click **🧪 Try to fool the quote check** → **Made-up words** → **Check it**. The AI’s “Confirmed” is moved to Unclear because those words aren’t in the request.
+3. Open **Questions**: the clash (“Budget is tight” vs “quickly”) comes first. Further down, two questions are marked *For food businesses*.
+4. Open **Client reply** and paste: *We want it live by 28 December. Budget is around ₹15,000. Pages: Home, Menu and Contact.* → **Update the brief**. *What changed* shows the decisions that moved to ✓ settled, and the **Brief** fills in.
+
 ![Review screen: real Gemini result for the bakery request](docs/screenshots/review.png)
 
 | Quote check (Improvement ①) | Client reply (Improvement ③) |
@@ -54,7 +73,7 @@ Drafts are saved only in your browser.
 | F3 | Confirmed / Unclear / Missing labels with the client’s exact words | ✅ |
 | F4 | Vague-word flags, English and common Hinglish (“jaldi”, “sasta”, “simple sa”) | ✅ |
 | F5 | Editable brief + deliverables checklist, “To be confirmed” fields | ✅ |
-| F6 | Top 5 ranked questions (+3 more), example answers, copy as a message | ✅ |
+| F6 | Top 5 ranked questions (more on tap), example answers, copy as a message | ✅ |
 | F7 | Copy, Markdown download, print / save as PDF | ✅ |
 | F8 | Clash check (tight budget vs rush deadline or many features) | ✅ |
 | ① | **Quote Verification Guard**: nothing is Confirmed unless its quote is found in the request. Visible in the *How we checked this* panel, with a live “try to fool it” tester | ✅ |
@@ -62,6 +81,9 @@ Drafts are saved only in your browser.
 | ③ | **Client-Reply Round Trip** (simple version): paste the client’s answer, answers are quote-checked against the reply, brief updates, *What changed* view | ✅ ahead of plan (polish in Round 3) |
 | — | Rule-only fallback when the AI is unavailable | ✅ |
 | — | Deliverable rule: if the AI forgets “website”/“app”, our rule adds it | ✅ |
+| — | Very short deadlines (“within 4 hours”, “by tomorrow”) flagged and asked about | ✅ from user testing |
+| — | Business-type questions for food, clinics/hospitals and shops/brands | ✅ from user testing |
+| — | Wording adapts for app projects (“the app”, “screens”, “users”) | ✅ from user testing |
 
 ## How it works (short version)
 
@@ -89,7 +111,7 @@ Without a key the app still works in **rule-only mode** (vague words, dates, amo
 
 ```bash
 npm test        # 37 unit tests, including real Gemini output replayed through our checks for the engine and the reply round trip
-npm run eval    # runs every sample; fails if any Confirmed item lacks a verified quote
+npm run eval    # runs the 4 samples + 3 real tester requests; fails if any Confirmed item lacks a verified quote
 npm run build   # production build
 ```
 
@@ -112,10 +134,10 @@ All four checks (type check, tests, evaluation, build) run automatically on ever
 | Testing | Vitest | Unit tests for the engine |
 | Dev tool | tsx | Running the evaluation script |
 | Hosting | Vercel | Deployment |
-| Datasets | None external. `src/lib/samples.ts` holds 4 sample requests **written by our team** (not real client data). | Demo buttons and tests |
+| Datasets | None external. `src/lib/samples.ts`: 4 sample requests **written by our team**. `fixtures/requests.json`: the 3 real requests typed by our user-testing participants (no personal details). `fixtures/live-gemini-bakery.json`: real Gemini output recorded from our live site. | Demo buttons, tests and the evaluation script |
 | Templates | None. The project was set up by hand (no starter template or boilerplate). | — |
 
-Our own data (written by us): the vague-word list (`src/lib/rules.ts`), the 12-point website checklist (`src/lib/checklist.ts`) and the service-name list (`src/lib/verify.ts`).
+Our own data (written by us): the vague-word list (`src/lib/rules.ts`), the 12-point website checklist (`src/lib/checklist.ts`), the business-type questions (`src/lib/business.ts`) and the service-name list (`src/lib/verify.ts`).
 
 ## Privacy, security and human oversight
 
@@ -130,12 +152,14 @@ Our own data (written by us): the vague-word list (`src/lib/rules.ts`), the 12-p
 ## Known limitations
 
 - A found quote proves the words exist in the request, **not** that the label is right. That’s why the user can change everything.
-- The checklist is built for **website** projects. Other project types get a warning.
+- The checklist is built for **website** projects. App projects get adapted wording and a warning; a separate app checklist comes later.
+- Business-type questions cover three kinds of business so far (food, clinics/hospitals, shops/brands).
+- On Gemini’s free tier the main model is sometimes busy. The app then uses the fallback model, and if both are busy it runs in rule-only mode and says so.
 - Hinglish support is limited to common vague words; full Hindi/Gujarati comes later.
 - The rate limit is per server instance (good enough for a demo, not a strict global limit).
 
 ## Disclosures
 
 - All code was written during the official build window.
-- **AI assistance:** we used an AI coding assistant (Claude, by Anthropic) to help write and review significant parts of the code and documentation. We read, tested and are responsible for all of it, and can explain any part. Commits made with AI help are marked with a `Co-Authored-By` line.
+- **AI assistance:** we used an AI coding assistant (Claude, by Anthropic) to help write, test and review significant parts of the code and documentation, and to edit the demo video. We read, tested and are responsible for all of it, and can explain any part.
 - The product itself uses the Google Gemini API, as listed above.

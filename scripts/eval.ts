@@ -1,4 +1,4 @@
-// Quick evaluation over the sample requests (and any extra requests in fixtures/requests.json).
+// Quick evaluation over the sample requests and the real requests in fixtures/requests.json.
 // Prints, for each request: mode, label counts, settled decisions and how many AI
 // suggestions our quote check downgraded. Fails if any Confirmed item lacks a verified quote.
 //
@@ -19,13 +19,13 @@ async function main() {
   let violations = 0;
 
   console.log(`Requests: ${all.length} · AI step: ${extractor ? "on" : "off (rule-only)"}\n`);
-  console.log("id".padEnd(14), "mode".padEnd(6), "conf", "uncl", "miss", "settled", "downgraded", "ms");
+  console.log("id".padEnd(18), "mode".padEnd(6), "conf", "uncl", "miss", "settled", "downgraded", "ms");
   for (const r of all) {
     const a = await analyze(r.text, { extractor });
     const bad = a.items.filter((i) => i.label === "confirmed" && !i.edited && (!i.verified || i.spans.length === 0));
     violations += bad.length;
     console.log(
-      r.id.padEnd(14),
+      r.id.padEnd(18),
       a.mode.padEnd(6),
       String(a.stats.confirmed).padStart(4),
       String(a.stats.unclear).padStart(4),

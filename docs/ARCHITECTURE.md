@@ -25,7 +25,7 @@ flowchart LR
   RO --> T
   V --> T[5 Clash check]
   T --> C[6 Checklist ②<br/>12 decisions → Missing]
-  C --> Q[7 Questions<br/>rank, top 5]
+  C --> Q[7 Questions<br/>rank, top 5<br/>+ business-type]
   C --> B[8 Brief<br/>Confirmed only]
   Q --> UI
   B --> UI
@@ -52,7 +52,7 @@ Matching ignores capital letters, curly vs straight quotes, punctuation and extr
 |---|---|
 | `src/lib/types.ts` | The shared JSON format (`Analysis`, `Item`, `Question`, `Brief`). Agreed first, so the UI and engine could be built in parallel. |
 | `src/lib/text.ts` | Cleaning, sentence splitting, normalised matching with a map back to original positions. |
-| `src/lib/rules.ts` | Vague words (English + Hinglish) with reasons; explicit dates, money and page counts. |
+| `src/lib/rules.ts` | Vague words (English + Hinglish) with reasons; very short deadlines (“within 4 hours”); explicit dates, money and page counts. |
 | `src/lib/ai.ts` | Prompt, Gemini REST call with structured-output schema, Zod validation, retry and fallback model. |
 | `src/lib/verify.ts` | **Improvement ①**: quote location, added-fact check, vague-word check. |
 | `src/lib/checklist.ts` | **Improvement ②**: the 12 website decisions, their priority tier and question templates. |
@@ -66,7 +66,7 @@ Matching ignores capital letters, curly vs straight quotes, punctuation and extr
 | `src/components/ChecksPanel.tsx` | Makes Improvement ① visible: AI suggestions vs verified vs downgraded, and a live “try to fool the quote check” tester that runs `verifyItem()` in the browser. |
 | `src/components/ReplyTab.tsx` | Paste a reply, see *What changed* (decision status before → after). |
 | `src/app/api/analyze/route.ts` | Input checks, rate limit, calls `analyze()`. Never logs the request text. |
-| `src/app/page.tsx` + `src/components/*` | The UI: paste screen, highlighted request, Review / Brief / Questions tabs. |
+| `src/app/page.tsx` + `src/components/*` | The UI: paste screen, highlighted request, Review / Brief / Questions / Client reply tabs. |
 
 ## Main technical decisions
 
@@ -99,7 +99,7 @@ A quote copied from the *original request* can’t confirm anything in a reply, 
 ## Reliability
 
 - **CI:** GitHub Actions runs the type check, tests, evaluation and production build on every push.
-- **37 unit tests** (`tests/engine.test.ts`) cover quote matching, multi-piece quotes, partial-word rejection, added-fact detection, vague words (incl. Hinglish), the clash check, rule-only fallback, prompt injection, the brief never containing invented details, the reply round trip, downgrade tracking and the deliverable rule.
+- **37 unit tests** in three files: `tests/engine.test.ts` (quote matching, multi-piece quotes, partial-word rejection, added-fact detection incl. “four” = “4”, vague words incl. Hinglish, very short deadlines, the clash check, rule-only fallback, prompt injection, the brief never containing invented details, business-type questions, the deliverable rule), `tests/reply.test.ts` (the reply round trip) and `tests/live-fixture.test.ts` (real Gemini output replayed). Each request from our three user-testing sessions is a test.
 - **Real AI output as a test:** `fixtures/live-gemini-bakery.json` holds Gemini’s actual suggestions recorded from the live site. `tests/live-fixture.test.ts` replays them through our checks, so a future change can’t silently break what works with the real model.
-- **Evaluation script** (`npm run eval`) runs every sample and fails if any Confirmed item lacks a verified quote. Current result: **0**.
+- **Evaluation script** (`npm run eval`) runs the 4 samples and the 3 real requests from user testing, and fails if any Confirmed item lacks a verified quote. Current result: **0**. The same 7 requests with the live AI: 38 suggestions, 36 quotes verified, 2 kept out of Confirmed, **0** Confirmed items without a verified quote (table in [PROGRESS.md](PROGRESS.md)).
 - **Timeouts and fallbacks:** 12 s per AI call. If the main model is busy (HTTP 429/503) we go straight to the fallback model; other errors get one retry. If both fail, rule-only mode.

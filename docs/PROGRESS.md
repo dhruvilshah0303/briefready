@@ -9,7 +9,7 @@
 | B3 | Review screen + editing | ✅ Split view, click-to-highlight, change label, edit, delete, add own item |
 | B4 | Brief, questions, export | ✅ Editable brief, checklist, top 5 questions, copy / Markdown / print |
 | B5 | Decision Coverage Map ② + ranking | ✅ `src/lib/checklist.ts`, `src/lib/coverage.ts`, `src/lib/questions.ts` |
-| B6 | Testing + user feedback | ✅ 20 unit tests + evaluation script. User testing: see `USER_TESTING.md` |
+| B6 | Testing + user feedback | ✅ 37 unit tests, evaluation script, CI on every push. 3 real user-testing sessions with fixes: see `USER_TESTING.md` |
 
 ## Cut line check
 
@@ -52,25 +52,38 @@
 
 - **“...” in AI quotes.** For “Build a modern website quickly.” the AI quoted “Build a ... website”. Our check correctly refused it, because those exact words aren’t in the request, but that left the brief with no deliverable. Now “...” splits a quote into pieces that are each checked, and our deliverable rule steps in whenever no deliverable is confirmed.
 - **Vague words inside Confirmed titles.** The AI titled a confirmed deliverable “Simple website”, so the brief showed a vague word as if it were agreed. Confirmed titles now have vague words removed (“Simple website” → “Website”); the vague word itself still shows up as an Unclear item.
-
 - **Duplicate deliverable.** Gemini once suggested “Build a modern website” with quote pieces in the wrong order. It was correctly left unverified, but it showed next to our verified “Website”. Unverified AI deliverables are now dropped when our rule finds a verified one.
 - **Real output kept as a test.** We recorded real Gemini suggestions from the live site (`fixtures/live-gemini-bakery.json`) and replay them in tests.
-
 - **Deadline hidden by the budget.** In rule-only mode, “Budget is low and we need it urgently before Diwali” showed the deadline as *Missing*: the Budget item covered the whole sentence and hid “urgently”. A vague word is now only hidden by a specific item on the *same* topic.
 - **Clash check missed everyday wording.** “Budget is low” wasn’t in our tight-budget list, so the budget-vs-deadline clash never fired, even in AI mode. Added “budget is low”, “low cost”, “minimum budget”, “budget kam” and similar. This exact message is now a test.
 
+## Fixes from user testing (3 real sessions, details in `USER_TESTING.md`)
+
 - **First client test** (details in `docs/USER_TESTING.md`): a cloud-kitchen app request exposed four problems — “four” vs “4” treated as an added fact, a 4-hour deadline treated as normal, “fully functional” not flagged, and “site” wording for an app. All four fixed; the request is now a test.
-
 - **Second client test** (hospital website): Features showed as settled although the list ended in “etc”, so nothing asked for the rest of the list. A decision with an open vague item now stays “unclear” until the client replies; the goal title now names the client, not the deliverable.
-
 - **Third client test** (clothing brand): the brief showed “Budget amount” and “Deadline date” instead of the values, because the AI's titles were generic. Confirmed budget/deadline/page items now always show the real value from the quote; “budget is of 10000” is recognised as an amount.
-
 - **Tester feedback applied:** a one-line legend on the Review tab saying only ✓ Confirmed items are the client’s words (tester 1 was unsure what was final), and the “How we checked this” panel starts folded on phones (tester 2 wanted a simpler screen). Screenshots from all three sessions are in `docs/user-testing/`.
-
 - **Business-type questions** (all three testers asked for them): up to two extra questions for food businesses, clinics/hospitals, and shops/brands, from our own templates (`src/lib/business.ts`), skipped once the client has answered. Labelled on the Questions tab.
+
+## Evaluation on real requests, with the live AI (11 Dec 2026)
+
+We ran our 4 sample requests and the 3 real requests from user testing (`fixtures/requests.json`) through the live site, with Gemini on.
+
+| Request | AI suggested | Quotes verified | Moved to Unclear by our check | Confirmed / Unclear / Missing | Settled (of 12) | Business questions | Confirmed without a verified quote |
+|---|---|---|---|---|---|---|---|
+| Tester 1: cloud kitchen app | 4 | 4 | 1 | 2 / 3 / 8 | 1 | 2 | **0** |
+| Tester 2: hospital website | 4 | 4 | 0 | 4 / 1 / 9 | 2 | 2 | **0** |
+| Tester 3: clothing brand | 4 | 4 | 0 | 4 / 0 / 9 | 3 | 2 | **0** |
+| Sample: one-liner | 3 | 3 | 0 | 1 / 2 / 10 | 0 | 0 | **0** |
+| Sample: bakery | 8 | 7 | 0 | 4 / 8 / 5 | 2 | 2 | **0** |
+| Sample: coaching (Hinglish) | 7 | 6 | 1 | 5 / 4 / 6 | 3 | 0 | **0** |
+| Sample: dental clinic | 8 | 8 | 0 | 8 / 0 / 5 | 7 | 1 | **0** |
+| **Total** | **38** | **36** | **2** | | | | **0** |
+
+Every Confirmed item, in every request, quotes words that really are in the request. The 2 quotes that weren't found word for word were kept out of Confirmed. Each answer took about 1–2 seconds. The same 7 requests also run in rule-only mode on every push (`npm run eval` in CI), with the same result: 0.
 
 ## Next (Round 3)
 
-- Improvement ③ polish: highlight answered words in the reply, undo a reply, test on real client replies.
-- Fixes from user testing.
-- Re-run evaluation on real anonymised client requests (starting with our 3 testers’ requests) and report every miss.
+- Improvement ③ polish: highlight the answered words in the reply, undo a reply, test on more real client replies.
+- More business types (education, real estate, services), and a checklist for app projects, not only websites.
+- Test with freelancers as well (our 3 testers were clients), and grow the set of real requests in `fixtures/requests.json`.

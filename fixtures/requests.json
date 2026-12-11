@@ -1,1 +1,17 @@
-[]
+[
+  {
+    "id": "tester1-kitchen",
+    "source": "Real request typed by user-testing participant 1 (cloud kitchen owner), 10 Dec 2026. Also shown in docs/USER_TESTING.md. No personal details.",
+    "text": "i want to create a fully functional food delivery app within 4 hours for my cloud kitchen"
+  },
+  {
+    "id": "tester2-hospital",
+    "source": "Real request typed by user-testing participant 2 (hospital administration), 11 Dec 2026. Also shown in docs/USER_TESTING.md. No personal details.",
+    "text": "We need an website for our multispeciality hospital before 15th december including doctos name, beds availability, etc"
+  },
+  {
+    "id": "tester3-clothing",
+    "source": "Real request typed by user-testing participant 3 (small clothing business), 11 Dec 2026. Also shown in docs/USER_TESTING.md. No personal details.",
+    "text": "i need a website for my clothing brand named MAX , budget is of 10000, deadline is 20 december"
+  }
+]
