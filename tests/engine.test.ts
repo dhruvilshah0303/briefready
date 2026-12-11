@@ -253,7 +253,7 @@ describe("full pipeline", () => {
     });
     const a = await analyze(t, { extractor: ai });
     expect(a.decisions.find((d) => d.id === "features")!.status).toBe("unclear");
-    const q = a.questions.find((x) => x.decision === "features")!;
+    const q = a.questions.find((x) => x.id === "q-features")!;
     expect(q.text).toMatch(/You listed “doctos name”, “beds availability” and then “etc”/);
     // The brief keeps what was confirmed.
     expect(a.items.some((i) => i.decision === "features" && i.label === "confirmed")).toBe(true);
@@ -280,6 +280,27 @@ describe("full pipeline", () => {
       // “clothing brand” is the business, not a design choice
       expect(a.items.some((i) => i.decision === "design" && i.label === "unclear")).toBe(false);
     }
+  });
+
+  it("adds business-type questions that testers asked for, and drops them once answered", async () => {
+    const qs = async (t: string) => (await analyze(t, { extractor: null })).questions;
+    const food = await qs("i want to create a fully functional food delivery app within 4 hours for my cloud kitchen");
+    expect(food.some((q) => q.business === "For food businesses" && /Swiggy\/Zomato/.test(q.text) && /on the app itself/.test(q.text))).toBe(true);
+    const hospital = await qs("We need an website for our multispeciality hospital before 15th december including doctos name, beds availability, etc");
+    expect(hospital.filter((q) => q.business === "For clinics and hospitals").map((q) => q.id)).toEqual([
+      "q-biz-health-appointments",
+      "q-biz-health-updates",
+    ]);
+    const shop = await analyze("i need a website for my clothing brand named MAX , budget is of 10000, deadline is 20 december", { extractor: null });
+    expect(shop.questions.some((q) => q.id === "q-biz-retail-products")).toBe(true);
+    // the client replies with sizes and stock → that question goes away
+    const reply: Item = aiItem({ id: "r1", decision: "features", title: "Sizes S–XL, stock updates", source: "reply", quotes: ["sizes S to XL"] });
+    const after = recompute(shop.request, [...shop.items, reply]);
+    expect(after.questions.some((q) => q.id === "q-biz-retail-products")).toBe(false);
+    // no business match → no business questions, and the usual limit of 8
+    const plain = await qs("I need a portfolio website for my photography.");
+    expect(plain.some((q) => q.business)).toBe(false);
+    expect(plain.length).toBeLessThanOrEqual(8);
   });
 
   it("treats “four” and “4” as the same fact", () => {

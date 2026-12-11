@@ -95,7 +95,7 @@ export function recompute(request: string, itemsIn: Item[], vague: VagueResult[]
   const base = itemsIn.filter((i) => !(i.source === "checklist" && i.label === "missing" && !i.edited));
   const items = [...base, ...missingItems(base)];
   const decisions = decisionStates(items);
-  const questions = buildQuestions(items, decisions);
+  const questions = buildQuestions(items, decisions, request);
   const brief = composeBrief(items);
   const count = (l: Item["label"]) => items.filter((i) => i.label === l).length;
   return {

@@ -37,7 +37,7 @@ Our one rule: **quote it or ask it.** If a detail can’t be quoted from the cli
 3. **Review:** the original message is on the left with highlights, labelled items on the right. Click a phrase or an item to link them.
 4. **Fix anything:** change a label, edit or delete an item, or add your own. Your changes are tagged *added by you*.
 5. **Brief:** built only from Confirmed items. Everything else says *To be confirmed*. Edit any field, tick the checklist, copy it, download it as Markdown or print it.
-6. **Questions:** the top 5 questions, most important first (3 more on tap), each with grey example answers. Copy them as one message.
+6. **Questions:** the top 5 questions, most important first (more on tap), each with grey example answers. Copy them as one message. For food businesses, clinics/hospitals and shops/brands, up to two extra questions fit that kind of business (asked for by all three of our testers).
 7. **Client reply ↺:** when the client answers, paste the reply. Answers are checked against the reply text, answered decisions turn ✓ settled, the brief fills in with *from client reply* tags, and a *What changed* box shows the difference.
 
 **See the quote check working:** under the request, *How we checked this* shows how many AI suggestions were verified or moved to Unclear. Click **🧪 Try to fool the quote check** to claim something the client never said and watch it get caught.
@@ -87,7 +87,7 @@ npm run dev                    # http://localhost:3000
 Without a key the app still works in **rule-only mode** (vague words, dates, amounts, checklist), and shows a “Limited analysis” notice.
 
 ```bash
-npm test        # 36 unit tests, including real Gemini output replayed through our checks for the engine and the reply round trip
+npm test        # 37 unit tests, including real Gemini output replayed through our checks for the engine and the reply round trip
 npm run eval    # runs every sample; fails if any Confirmed item lacks a verified quote
 npm run build   # production build
 ```

@@ -58,6 +58,7 @@ Matching ignores capital letters, curly vs straight quotes, punctuation and extr
 | `src/lib/checklist.ts` | **Improvement ②**: the 12 website decisions, their priority tier and question templates. |
 | `src/lib/coverage.ts` | Decision status (settled / unclear / missing), Missing items, clash check. |
 | `src/lib/questions.ts` | Builds and ranks questions; formats them as a message. |
+| `src/lib/business.ts` | Business-type questions (food, clinics/hospitals, shops/brands), matched by keywords and skipped once answered. Added after all three testers asked for them. |
 | `src/lib/brief.ts` | Fills the brief template from Confirmed items only; Markdown export. |
 | `src/lib/analyze.ts` | Runs the whole pipeline; `recompute()` is reused in the browser after user edits. Adds the deliverable by rule if the AI leaves it out. |
 | `src/lib/reply.ts` | **Improvement ③**: runs the client’s reply through the same AI step and quote check (against the *reply* text), plus rule checks. Items are tagged `source: "reply"`. |
@@ -98,7 +99,7 @@ A quote copied from the *original request* can’t confirm anything in a reply, 
 ## Reliability
 
 - **CI:** GitHub Actions runs the type check, tests, evaluation and production build on every push.
-- **36 unit tests** (`tests/engine.test.ts`) cover quote matching, multi-piece quotes, partial-word rejection, added-fact detection, vague words (incl. Hinglish), the clash check, rule-only fallback, prompt injection, the brief never containing invented details, the reply round trip, downgrade tracking and the deliverable rule.
+- **37 unit tests** (`tests/engine.test.ts`) cover quote matching, multi-piece quotes, partial-word rejection, added-fact detection, vague words (incl. Hinglish), the clash check, rule-only fallback, prompt injection, the brief never containing invented details, the reply round trip, downgrade tracking and the deliverable rule.
 - **Real AI output as a test:** `fixtures/live-gemini-bakery.json` holds Gemini’s actual suggestions recorded from the live site. `tests/live-fixture.test.ts` replays them through our checks, so a future change can’t silently break what works with the real model.
 - **Evaluation script** (`npm run eval`) runs every sample and fails if any Confirmed item lacks a verified quote. Current result: **0**.
 - **Timeouts and fallbacks:** 12 s per AI call. If the main model is busy (HTTP 429/503) we go straight to the fallback model; other errors get one retry. If both fail, rule-only mode.

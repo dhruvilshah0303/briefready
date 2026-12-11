@@ -3,10 +3,13 @@
 
 import { CHECKLIST, CHECKLIST_BY_ID, forNoun, projectNoun } from "./checklist";
 import { isShortTime } from "./rules";
+import { businessQuestions } from "./business";
 import type { DecisionState, Item, Question } from "./types";
 
 export const SHOW_FIRST = 5;
 export const MAX_QUESTIONS = 8;
+/** Up to two business-type questions may be added on top (see business.ts). */
+export const MAX_WITH_BUSINESS = 10;
 
 // Words that leave a list open: “doctors’ names, beds availability, etc”.
 const OPEN_LIST = /^(etc|and so on|and more|a few|several|lots of|a lot of|kuch)$/i;
@@ -20,7 +23,7 @@ function quoteList(items: Item[]): string | null {
   return words.map((w) => `“${w}”`).join(" and ");
 }
 
-export function buildQuestions(items: Item[], states: DecisionState[]): Question[] {
+export function buildQuestions(items: Item[], states: DecisionState[], request = ""): Question[] {
   const qs: Question[] = [];
   const noun = projectNoun(items);
   const tension = items.find((i) => i.tension && i.label === "unclear");
@@ -68,7 +71,7 @@ export function buildQuestions(items: Item[], states: DecisionState[]): Question
   }
 
   const order = new Map(CHECKLIST.map((d, i) => [d.id, i]));
-  return qs
+  const ranked = qs
     .sort((a, b) => {
       if (a.id === "q-tension") return -1;
       if (b.id === "q-tension") return 1;
@@ -76,8 +79,18 @@ export function buildQuestions(items: Item[], states: DecisionState[]): Question
       const au = states.find((s) => s.id === a.decision)?.status === "unclear" ? 0 : 1;
       const bu = states.find((s) => s.id === b.decision)?.status === "unclear" ? 0 : 1;
       return a.tier - b.tier || au - bu || (order.get(a.decision)! - order.get(b.decision)!);
-    })
-    .slice(0, MAX_QUESTIONS);
+    });
+  // Business-type questions go right after the “blocks start” ones: testers said these
+  // were what they most wanted asked. The checklist question they make redundant is dropped.
+  const biz = businessQuestions(request, items, noun);
+  if (biz.length) {
+    const replaced = new Set<string>(biz.map((b) => b.decision).filter((d) => d === "services"));
+    const rest = ranked.filter((q) => !replaced.has(q.decision));
+    const at = rest.findIndex((q) => q.id !== "q-tension" && q.tier > 1);
+    rest.splice(at === -1 ? rest.length : at, 0, ...biz);
+    return rest.slice(0, Math.min(MAX_WITH_BUSINESS, MAX_QUESTIONS + biz.length));
+  }
+  return ranked.slice(0, MAX_QUESTIONS);
 }
 
 /** The questions as a message the user can paste into WhatsApp or email. */

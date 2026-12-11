@@ -67,8 +67,10 @@
 
 - **Tester feedback applied:** a one-line legend on the Review tab saying only ✓ Confirmed items are the client’s words (tester 1 was unsure what was final), and the “How we checked this” panel starts folded on phones (tester 2 wanted a simpler screen). Screenshots from all three sessions are in `docs/user-testing/`.
 
+- **Business-type questions** (all three testers asked for them): up to two extra questions for food businesses, clinics/hospitals, and shops/brands, from our own templates (`src/lib/business.ts`), skipped once the client has answered. Labelled on the Questions tab.
+
 ## Next (Round 3)
 
 - Improvement ③ polish: highlight answered words in the reply, undo a reply, test on real client replies.
 - Fixes from user testing.
-- Re-run evaluation on real anonymised requests from our survey and report every miss.
+- Re-run evaluation on real anonymised client requests (starting with our 3 testers’ requests) and report every miss.

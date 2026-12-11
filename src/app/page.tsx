@@ -149,7 +149,7 @@ export default function Home() {
       const res = await fetch("/api/reply", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ reply, open, questions: questions.slice(0, 8).map((q) => q.text) }),
+        body: JSON.stringify({ reply, open, questions: questions.slice(0, 10).map((q) => q.text) }),
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || "Something went wrong.");

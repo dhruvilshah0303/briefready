@@ -1,37 +1,28 @@
 # Team contributions
 
-> Before submitting, check that this matches what each of you **actually** did, and edit it if not. Judges can ask either of us to explain or demonstrate any part (Rule 16), and the commit history should back this up.
+> This is what each of us actually did. Most commits are pushed from Dhruvil’s account; Hetavi’s work is in her own commits (`101b2d1`, `fb0f46f`) and as co-author on `8fb0d4e`. Judges can ask either of us to explain any part (Rule 16).
 
-## Dhruvil Shah (team lead): engine, backend and reliability
+## Dhruvil Shah (team lead): most of the build
 
 - Shared JSON format (`src/lib/types.ts`)
 - AI step: prompt, Gemini call, schema, retries and fallback (`src/lib/ai.ts`)
-- Rule checks: vague words incl. Hinglish, dates, money (`src/lib/rules.ts`)
+- Rule checks: vague words incl. Hinglish, dates, money, very short deadlines (`src/lib/rules.ts`)
 - **Improvement ①** Quote Verification Guard (`src/lib/verify.ts`)
 - **Improvement ②** Decision Coverage Map, clash check, question ranking (`src/lib/checklist.ts`, `coverage.ts`, `questions.ts`)
-- Pipeline and brief template (`src/lib/analyze.ts`, `brief.ts`), API routes, rate limit
 - **Improvement ③** reply analysis (`src/lib/reply.ts`, `src/app/api/reply/route.ts`)
-- GitHub Actions CI (`.github/workflows/ci.yml`)
-- Unit tests and evaluation script; deployment
+- Pipeline and brief template (`src/lib/analyze.ts`, `brief.ts`), API routes, rate limit
+- Main screens: paste screen, highlighted request, Review, Brief, Questions and Client reply tabs, *How we checked this* panel and “try to fool it” tester (`src/app/page.tsx`, `src/components/`)
+- GitHub Actions CI, unit tests, evaluation script, deployment on Vercel
+- Fixes after each user-testing session, and the docs (README, architecture, progress, user-testing write-up)
 
-## Hetavi Desai: frontend, design and user testing
+## Hetavi Desai: usability pass and user-testing evidence
 
-- Paste screen, samples, privacy note (`src/app/page.tsx`)
-- Highlighted original request with click-to-link (`src/components/RequestView.tsx`)
-- Review tab: item cards, label editing, add-your-own item, checklist view (`src/components/ReviewTab.tsx`)
-- Brief tab and checklist, copy / Markdown / print (`src/components/BriefTab.tsx`)
-- Questions tab: top 5, show more, reorder, edit, copy as message (`src/components/QuestionsTab.tsx`)
-- *How we checked this* panel and “try to fool it” tester (`src/components/ChecksPanel.tsx`)
-- Client reply tab and *What changed* view (`src/components/ReplyTab.tsx`)
-- Usability pass: “How it works” steps and loading progress (`HowItWorks.tsx`, `LoadingSteps.tsx`), review list grouped by label with Missing collapsed, Ctrl+Enter shortcut, focus moved to results, skip link, reduced-motion support, scrollable tabs on phones, app icon, 404 page
-- Visual design, mobile layout, accessibility
-- User testing sessions and write-up (`docs/USER_TESTING.md`)
+- **Usability pass** (her commit `fb0f46f`): “How it works” steps and loading progress (`HowItWorks.tsx`, `LoadingSteps.tsx`), review list grouped by label with Missing collapsed (`ReviewTab.tsx`), Ctrl+Enter shortcut and focus moved to results (`page.tsx`), skip link and theme colour (`layout.tsx`), reduced-motion support (`globals.css`), app icon (`icon.svg`) and 404 page (`not-found.tsx`)
+- **User-testing evidence:** the screenshots from all three test sessions (`docs/user-testing/`), co-author on the commit that applied the testers’ feedback (`8fb0d4e`)
 
-## Together
+## Planned vs actual
 
-- Freelancer survey and sample requests
-- Website checklist and vague-word list
-- Code reviews, documentation, demo
+In our Round 1 plan, Hetavi was going to build most of the frontend and run user testing with freelancers. In practice Dhruvil built most of the app, including the main screens, and Hetavi did the usability pass and the user-testing screenshots. We also planned a freelancer survey; we didn’t run it, so there are no survey results in this submission. Testing was done with 3 small business owners (the client side) instead.
 
 ## AI assistance
 

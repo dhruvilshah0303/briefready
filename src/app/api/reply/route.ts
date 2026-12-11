@@ -11,7 +11,7 @@ export const maxDuration = 60;
 const Body = z.object({
   reply: z.string(),
   open: z.array(z.enum(DECISION_IDS)).max(12),
-  questions: z.array(z.string().max(400)).max(8),
+  questions: z.array(z.string().max(400)).max(10),
 });
 
 const WINDOW_MS = 10 * 60 * 1000;

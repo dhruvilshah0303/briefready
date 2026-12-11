@@ -45,6 +45,11 @@ export function QuestionsTab({
               <span className="font-serif text-lg font-bold leading-6 text-orange">{i + 1}</span>
               <div className="flex-1">
                 <TierBadge tier={q.tier} />
+                {q.business && (
+                  <span className="ml-1 inline-block rounded border border-teal/40 bg-ok-bg px-1.5 text-[11px] font-bold whitespace-nowrap text-teal">
+                    {q.business}
+                  </span>
+                )}
                 {editing === q.id ? (
                   <form
                     className="mt-1 flex gap-2"

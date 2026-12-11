@@ -66,6 +66,7 @@ export interface Question {
   tier: Tier;
   text: string;
   examples: string[]; // example answers, shown greyed out, never added to the brief
+  business?: string; // set for business-type questions, e.g. "For clinics and hospitals"
 }
 
 export interface BriefField {
