@@ -23,11 +23,11 @@
 ## Round 3
 
 - **Dhruvil Shah:** built the three Round 3 improvements (Client-Reply Round Trip v2, project-type checklists and business types, Privacy Shield), the reliability and usability work, the end-to-end tests and CI, and wrote the documentation and the final PDF.
-- **Hetavi Desai:** tested the Round 3 features and reviewed the documentation and the final PDF.
+- **Hetavi Desai:** tested the Round 3 features, ran the Round 3 user-test session with a freelance web developer (17 Dec 2026), and reviewed the documentation and the final PDF.
 
 ## Planned vs actual
 
-In our Round 1 plan, Hetavi was going to build most of the frontend and run user testing with freelancers. In practice Dhruvil built most of the app, including the main screens, and Hetavi did the usability pass and the user-testing screenshots. We also planned a freelancer survey; we didn’t run it, so there are no survey results in this submission. Testing was done with 3 small business owners (the client side) instead.
+In our Round 1 plan, Hetavi was going to build most of the frontend and run user testing with freelancers. In practice Dhruvil built most of the app, including the main screens, and Hetavi did the usability pass and the user-testing screenshots. We also planned a freelancer survey; we didn’t run it, so there are no survey results in this submission. Testing was done with 3 small business owners (the client side) in Round 2, and with one freelance web developer in Round 3.
 
 ## AI assistance
 

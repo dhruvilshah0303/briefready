@@ -38,6 +38,18 @@ export function BriefTab({
       <p className="mb-3 text-sm text-muted">
         Filled in only from <b className="text-ok">Confirmed</b> items. Everything else stays “To be confirmed” until the client answers. You can edit any field.
       </p>
+      <div className="no-print mb-3 rounded-lg border border-teal/30 bg-[#eef6f4] p-3">
+        <div className="flex flex-wrap items-center gap-2">
+          <Button variant="primary" onClick={onCopy}>Copy brief</Button>
+          <Button onClick={onShare}>Copy a share link</Button>
+          <Button onClick={onDownload}>Download .md</Button>
+          <Button onClick={() => window.print()}>Print / save as PDF</Button>
+        </div>
+        <p className="mt-2 text-xs text-muted">
+          Send it to your designer or team: <b>Copy brief</b> pastes as text anywhere; a <b>share link</b> opens a read-only copy with the open
+          questions (the brief travels inside the link; nothing is stored on a server).
+        </p>
+      </div>
       <div className="overflow-hidden rounded-lg border border-line bg-white">
         <table className="w-full text-sm">
           <tbody>
@@ -136,15 +148,7 @@ export function BriefTab({
         <Button type="submit">Add</Button>
       </form>
 
-      <div className="no-print mt-5 flex flex-wrap gap-2">
-        <Button variant="primary" onClick={onCopy}>Copy brief</Button>
-        <Button onClick={onDownload}>Download .md</Button>
-        <Button onClick={() => window.print()}>Print / save as PDF</Button>
-        <Button onClick={onShare}>Copy a share link</Button>
-      </div>
-      <p className="no-print mt-2 text-xs text-muted">
-        A share link opens a read-only copy of this brief and its open questions. The brief travels inside the link; nothing is stored on a server.
-      </p>
+
     </div>
   );
 }

@@ -1,11 +1,11 @@
 # User testing
 
-> **Status:** 3 real sessions done (10–11 Dec 2026). Each tester typed their own request on the live site; feedback below is in their own words.
+> **Status:** 4 real sessions done: 3 in Round 2 (10–11 Dec 2026) with small business owners, and 1 in Round 3 (17 Dec 2026) with a freelance web developer. Feedback below is as written down during each session.
 
 ## Who
 
 **Planned:** 3–5 people who have done paid freelance work.
-**Actually tested:** 3 small business owners, the *client* side: the people who write these vague requests. They typed a real request for their own business and, in session 3, a client reply. Testing with freelancers is still on our list.
+**Actually tested:** 3 small business owners, the *client* side: the people who write these vague requests. They typed a real request for their own business and, in session 3, a client reply. In Round 3 we added a session with a freelancer, the main user (see the end of this page).
 
 ## Session (about 10 minutes each)
 
@@ -101,3 +101,35 @@ All 3 testers got a brief and a question list from their own real request, and e
 ## Round 3 sessions
 
 The Round 3 features (Privacy Shield, Round Trip v2, project-type checklists, share link) are tested with the plan in [USER_TEST_GUIDE.md](USER_TEST_GUIDE.md): 2–3 new people, including at least one freelancer. Results are added here only after each session has happened.
+
+### Round 3 session 1: freelance web developer (1–2 years), 17 Dec 2026, in person, laptop
+
+Run by Hetavi with the [session guide](USER_TEST_GUIDE.md) on the live site. Not a team member and not one of the Round 2 testers. Answers as written down during the session.
+
+| Task | Result | Notes |
+|---|---|---|
+| 1 Analyse a client message (saree store sample) | Worked | Easily identified the confirmed requirements and the missing details |
+| 2 Privacy Shield | Worked | Understood that personal details are not sent to the AI; the privacy explanation was reassuring |
+| 3 Prepare questions | Worked | Questions were relevant and easy to copy |
+| 4 Add client replies (change, then different budget) | Worked, slight confusion | Slightly confused between **Changed** and **Conflict** |
+| 5 Undo a reply | Worked | Useful, but could be more visible |
+| 6 Share the brief | Worked | Used **Copy brief**: convenient for sharing with a designer |
+
+**Rating: 4/5.** *“Clients usually explain their requirements through random WhatsApp messages. This tool makes it easier to understand exactly what they want before starting development.”*
+**Would use it for a real client message: yes.** *“Especially when a client gives incomplete requirements. I would use it before preparing a quotation so that there is less confusion later.”*
+**Most confusing:** *“Initially, I was a little confused between Changed and Conflict when adding the client's replies. A small explanation or example would make it easier to understand.”*
+**Most useful:** *“Separating confirmed requirements from missing information. The suggested questions are also helpful because I don't have to think of everything myself.”*
+**Felt safe pasting a real client message:** *“Mostly yes. The Privacy Shield is a good feature because client information can be sensitive. I would still like a clear explanation of exactly what information is processed and what stays in the browser.”*
+
+**Their suggestions, and what we changed the same day:**
+
+| Suggestion | What we changed |
+|---|---|
+| Make Changed and Conflict more visually distinct | Cards now have their own symbol and colour (↻ Changed in teal, ⚠ Conflict in orange, − Removed) and one line saying what each means; the Client reply tab explains all three before the first reply |
+| Simple explanations beside technical terms | The decision checklist now has a one-line key (settled / unclear / missing / conflict) |
+| Allow editing generated questions before copying | This already existed (Edit, ↑ ↓, Remove on each question) but wasn’t noticed, so the Questions tab now says so in bold at the top |
+| Make Copy Brief more noticeable | Copy brief, share link, download and print moved to the top of the Brief tab, with a line on when to use which |
+| A clear privacy explanation before pasting | The first screen has “Is it safe to paste a real client message?”: what stays in the browser, what is sent for analysis, and what is stored (nothing by us) |
+| (Task 5) Undo could be more visible | “↶ Undo this reply” now sits next to “What changed after reply N”, as well as under each reply |
+
+Each change is covered by an end-to-end test (“Changes from Round 3 user testing (session 1)”).

@@ -5,11 +5,11 @@ We test BriefReady at four levels. Everything except the live checks runs automa
 | Level | What | How many | Command |
 |---|---|---|---|
 | Unit tests | The engine: quote check, rules, checklists, questions, brief, Privacy Shield, reply thread, share links, saved drafts, and the Gemini and network calls (with a fake network) | **142**, covering **94%** of the lines in `src/lib` | `npm test` (`npm run test:coverage` for coverage) |
-| End-to-end tests | The main journeys in a real browser against a production build, with no AI key (rule-only mode), plus an automated accessibility check | **24** (23 desktop + 1 phone) | `npm run build && npm run test:e2e` |
+| End-to-end tests | The main journeys in a real browser against a production build, with no AI key (rule-only mode), plus an automated accessibility check | **25** (24 desktop + 1 phone) | `npm run build && npm run test:e2e` |
 | Evaluation | 6 sample requests + 3 real requests from user testing; fails if any Confirmed item lacks a verified quote | 9 requests, result **0** | `npm run eval` |
 | Live checks | The deployed site with the real Gemini model | see below | by hand / browser |
 
-Real users: 3 user-testing sessions with small business owners, each followed by fixes. See [USER_TESTING.md](USER_TESTING.md).
+Real users: 3 sessions with small business owners in Round 2 and 1 session with a freelance web developer in Round 3 (rated 4/5, would use it), each followed by fixes the same day. See [USER_TESTING.md](USER_TESTING.md).
 
 ## Unit tests (142)
 
@@ -25,12 +25,13 @@ Real users: 3 user-testing sessions with small business owners, each followed by
 | `tests/share.test.ts` | 3 | Share links: a brief round-trips (including Hindi script and ₹), the link is URL-safe and compressed, a broken or cut-short link is refused |
 | `tests/draft.test.ts` | 2 | The saved draft: older drafts get new fields filled in; broken JSON, old versions and hand-edited drafts are ignored |
 
-## End-to-end tests (24)
+## End-to-end tests (25)
 
 Run in Chromium with Playwright against `next start`. No AI key, so they also prove the product works when the AI is unavailable.
 
 | Journey | Checks |
 |---|---|
+| Round 3 user-test changes | The privacy explanation is on the first screen; Copy brief is above the brief; the question-editing hint is shown; the Changed card explains itself; “Undo this reply” in What changed works |
 | Share link | “Copy a share link” → opening it shows the brief read-only, with “To be confirmed” rows and the open questions; **the brief is never in any request the browser makes** (it lives after “#”); a cut-short link says so |
 | Main journey | Sample → analyse → checklist and clash visible → click a highlighted phrase → brief “To be confirmed” → copy brief → questions (clash first) → copy questions (clipboard content checked) → client reply → brief shows the reply’s values, tagged “from client reply 1” |
 | Quote check tester | “Made-up words” is rejected on screen |

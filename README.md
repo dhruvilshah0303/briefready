@@ -114,7 +114,7 @@ Without a key the app works fully in **rule-only mode** and says so on screen. W
 | `npm run lint` | Biome linter, including its accessibility rules (must report nothing) |
 | `npm run eval` | Runs the 6 samples + 3 real tester requests; fails if any Confirmed item lacks a verified quote |
 | `npm run typecheck` | TypeScript check |
-| `npx playwright install chromium` then `npm run test:e2e` | 24 end-to-end tests of the main journeys in a real browser, including an axe accessibility check (needs `npm run build` first) |
+| `npx playwright install chromium` then `npm run test:e2e` | 25 end-to-end tests of the main journeys in a real browser, including an axe accessibility check (needs `npm run build` first) |
 
 Environment variables (all optional, see `.env.example`): `GEMINI_API_KEY`, `GEMINI_MODEL` (default `gemini-3.5-flash-lite`), `GEMINI_FALLBACK_MODEL` (default `gemini-3.8-flash`), `GEMINI_TIMEOUT_MS` (default 12000), `GEMINI_TEMPERATURE`.
 

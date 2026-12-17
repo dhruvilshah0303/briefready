@@ -241,6 +241,23 @@ export default function Home() {
           <b>No sign-up and no demo account needed.</b> Paste a message or click a sample below, then press <b>Analyse request</b>. Your
           draft stays in this browser.
         </p>
+        <details className="mt-2 rounded-lg border border-line bg-white px-3 py-2 text-sm text-ink-2">
+          <summary className="cursor-pointer font-semibold text-teal">🔒 Is it safe to paste a real client message? What happens to the text?</summary>
+          <dl className="mt-2 grid gap-2 sm:grid-cols-3">
+            <div>
+              <dt className="font-bold text-ok">Stays in your browser</dt>
+              <dd>Names, phone numbers, emails, UPI IDs, Aadhaar, PAN, GST numbers, PIN codes and addresses. They are replaced with placeholders like [PHONE 1] before anything is sent. Your saved draft also stays here.</dd>
+            </div>
+            <div>
+              <dt className="font-bold text-teal">Sent for analysis</dt>
+              <dd>The rest of the message, with those placeholders, goes to our server and to Google’s Gemini AI. You can see exactly what will be sent before you press Analyse.</dd>
+            </div>
+            <div>
+              <dt className="font-bold text-ink">Stored</dt>
+              <dd>Nothing, by us: no account, no database, no logs. On Gemini’s free tier, Google may use the text it receives to improve its products.</dd>
+            </div>
+          </dl>
+        </details>
         {notice && (
           <p className="mt-3 rounded bg-warn-bg px-3 py-2 text-sm text-warn" role="status">
             {notice}

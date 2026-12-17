@@ -36,6 +36,8 @@ export function QuestionsTab({
     <div>
       <p className="mb-3 text-sm text-muted">
         Ranked by how much each one matters, most important first. Grey example answers help the client reply. They are only suggestions and never go into the brief.
+        <br />
+        <b className="text-ink-2">You can edit, reorder (↑ ↓) or remove any question before you copy them.</b>
       </p>
       {questions.length === 0 && <p className="rounded-lg bg-ok-bg p-3 text-sm text-ok">Nothing left to ask. Every checklist decision is settled.</p>}
       <ol className="space-y-2">

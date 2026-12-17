@@ -102,12 +102,25 @@ export function ReplyTab({
     <div>
       <p className="mb-3 text-sm text-muted">
         Sent the questions and got an answer? Paste the client’s reply. It goes through the same quote check: only words really in the reply
-        can confirm anything. Dates, amounts and pages are compared with what was agreed before, so a change never slips in unseen.
+        can confirm anything. Dates, amounts, pages and app platforms are compared with what was agreed before, so a change never slips in unseen:
+        <span className="mt-1 block">
+          <b className="text-teal">↻ Changed</b>: the client says it’s a change (“instead”, “postpone”), so the new answer is used ·{" "}
+          <b className="text-orange">⚠ Conflict</b>: two answers disagree and the client didn’t say which is new, so you choose ·{" "}
+          <b className="text-teal">− Removed</b>: the client no longer needs something.
+        </span>
       </p>
 
       {last && (
         <section className="mb-4 rounded-lg border border-ok bg-ok-bg/50 p-3" aria-label="What changed">
-          <h3 className="font-serif text-base font-semibold text-ok">What changed after reply {lastNum}</h3>
+          <div className="flex flex-wrap items-center gap-2">
+            <h3 className="font-serif text-base font-semibold text-ok">What changed after reply {lastNum}</h3>
+            <span className="flex-1" />
+            {replies.length > 0 && (
+              <ConfirmButton question="Undo this reply? The brief goes back to how it was." yes="Undo" onConfirm={() => onUndo(replies[replies.length - 1].id)}>
+                ↶ Undo this reply
+              </ConfirmButton>
+            )}
+          </div>
           {settledBefore !== null && (
             <p className="text-sm">
               Decisions settled: <b>{settledBefore}</b> → <b>{settledNow}</b> of {decisions.length}

@@ -148,3 +148,27 @@ test.describe("Improvement 2 · checklists per project type", () => {
     await expect(page.getByText("For salons and beauty").first()).toBeVisible();
   });
 });
+
+test.describe("Changes from Round 3 user testing (session 1)", () => {
+  test("privacy explained before pasting; Copy brief at the top; question editing and undo easy to find", async ({ page }) => {
+    await fresh(page);
+    await page.getByText("Is it safe to paste a real client message?").click();
+    await expect(page.getByText("Stays in your browser")).toBeVisible();
+    await analyse(page, REQUEST);
+
+    await page.getByRole("tab", { name: /Brief/ }).click();
+    const copy = await page.getByRole("button", { name: "Copy brief" }).boundingBox();
+    const table = await page.getByRole("row", { name: /Deadline/ }).boundingBox();
+    expect(copy!.y).toBeLessThan(table!.y);
+
+    await page.getByRole("tab", { name: /Questions/ }).click();
+    await expect(page.getByText("You can edit, reorder (↑ ↓) or remove any question")).toBeVisible();
+
+    await sendReply(page, "Sorry, we need to postpone. Let's make it 28 January instead.");
+    const changed = page.getByRole("region", { name: "What changed" });
+    await expect(changed.getByText("so the newer answer is used")).toBeVisible();
+    await changed.getByRole("button", { name: "↶ Undo this reply" }).click();
+    await changed.getByRole("button", { name: "Undo", exact: true }).click();
+    await expect(page.getByRole("region", { name: "Replies so far" })).toHaveCount(0);
+  });
+});

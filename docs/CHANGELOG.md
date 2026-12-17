@@ -75,7 +75,7 @@ Round 3 was about finishing the product: delivering the three improvements we co
 ## Testing added
 
 - Unit tests: 38 → **142** (new files for each improvement, for share links and drafts, and for the Gemini and network calls), covering 94% of the lines in `src/lib`.
-- **24 end-to-end tests** in a real browser (including an accessibility check), now part of CI.
+- **25 end-to-end tests** in a real browser (including an accessibility check), now part of CI.
 - A linter (Biome, with accessibility rules) and a coverage report in CI.
 - Evaluation: 7 → **9** requests.
 
@@ -89,3 +89,7 @@ We rated our own submission as a judge would and fixed what we could:
 - **Code quality:** linter with accessibility rules in CI (every finding fixed or explained in the code, including keyboard access to items), coverage report, tests for the Gemini call and network errors, main screen split into smaller files.
 - **Reliability:** the page warms the analysis routes up on load; the rate limit can be raised for tests only.
 - **Licence:** MIT.
+
+## Changed after Round 3 user testing (session 1, a freelance web developer, 17 Dec 2026)
+
+Rating 4/5, would use it. Every suggestion acted on the same day (details in [USER_TESTING.md](USER_TESTING.md)): clearer ↻ Changed / ⚠ Conflict / − Removed cards with one-line meanings; a key for the decision checklist; the question-editing tools pointed out; Copy brief and share link moved to the top of the Brief tab; a “what happens to my text” explanation before pasting; “Undo this reply” next to “What changed”.

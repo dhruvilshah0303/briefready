@@ -327,6 +327,9 @@ export function CoverageMap({ decisions, onPick }: { decisions: DecisionState[];
           </button>
         ))}
       </div>
+      <p className="mt-2 text-[11px] text-muted">
+        ✓ settled: the client answered clearly · ? unclear: mentioned, but vague · ○ missing: nobody has said anything yet · ⚠ conflict: two answers disagree. Click a decision to see it.
+      </p>
     </section>
   );
 }
