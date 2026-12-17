@@ -11,6 +11,7 @@ Our one rule: **quote it or ask it.** If a detail can’t be quoted from the cli
 > Team **Duo Dynamic** (Dhruvil Shah, Hetavi Desai) · CodeEncoders India 2026, National Hackathon · Round 3: Finished product
 
 - **Live product:** https://briefready-dusky-six.vercel.app/ (no sign-up, no demo account needed)
+- **Walkthrough video (2 min 55 s, captioned):** https://drive.google.com/file/d/12cMir-quPGcFvcQ4fx-1OYoxAXVF5bMD/view
 - **Architecture and implementation:** [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)
 - **Testing details:** [docs/TESTING.md](docs/TESTING.md)
 - **Privacy, security, accessibility and responsible design:** [docs/RESPONSIBLE_DESIGN.md](docs/RESPONSIBLE_DESIGN.md)
