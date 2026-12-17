@@ -19,7 +19,7 @@ async function main() {
   let violations = 0;
 
   console.log(`Requests: ${all.length} · AI step: ${extractor ? "on" : "off (rule-only)"}\n`);
-  console.log("id".padEnd(18), "mode".padEnd(6), "conf", "uncl", "miss", "settled", "downgraded", "ms");
+  console.log("id".padEnd(18), "mode".padEnd(6), "type".padEnd(8), "conf", "uncl", "miss", "settled", "downgraded", "ms");
   for (const r of all) {
     const a = await analyze(r.text, { extractor });
     const bad = a.items.filter((i) => i.label === "confirmed" && !i.edited && (!i.verified || i.spans.length === 0));
@@ -27,10 +27,11 @@ async function main() {
     console.log(
       r.id.padEnd(18),
       a.mode.padEnd(6),
+      a.projectType.padEnd(8),
       String(a.stats.confirmed).padStart(4),
       String(a.stats.unclear).padStart(4),
       String(a.stats.missing).padStart(4),
-      `${a.stats.settledDecisions}/12`.padStart(7),
+      `${a.stats.settledDecisions}/${a.decisions.length}`.padStart(7),
       String(a.stats.downgraded).padStart(10),
       String(a.stats.ms).padStart(5),
     );

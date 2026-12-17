@@ -1,10 +1,10 @@
 // Turns open decisions into a short, ranked list of questions.
 // Questions are written by templates (our code), not by the AI.
 
-import { CHECKLIST, CHECKLIST_BY_ID, forNoun, projectNoun } from "./checklist";
+import { checklistFor, decisionDef, forNoun, projectNoun } from "./checklist";
 import { isShortTime } from "./rules";
 import { businessQuestions } from "./business";
-import type { DecisionState, Item, Question } from "./types";
+import type { DecisionState, Item, ProjectType, Question } from "./types";
 
 export const SHOW_FIRST = 5;
 export const MAX_QUESTIONS = 8;
@@ -18,14 +18,16 @@ const clean = (q: string) => q.trim().replace(/[.,!?;:]+$/, "");
 
 /** The client's words for a question, or null if they're too long to quote nicely. */
 function quoteList(items: Item[]): string | null {
-  const words = [...new Set(items.flatMap((i) => i.quotes.map(clean)))].slice(0, 2);
+  // Only words that really are in the client's text: an AI quote that failed the
+  // quote check (e.g. “•8,000” for “₹8,000”) must never be put in the client's mouth.
+  const words = [...new Set(items.filter((i) => i.verified).flatMap((i) => (i.spans.length ? i.spans.map((s) => s.text) : i.quotes).map(clean)))].slice(0, 2);
   if (!words.length || words.some((w) => w.length > 45)) return null;
   return words.map((w) => `“${w}”`).join(" and ");
 }
 
-export function buildQuestions(items: Item[], states: DecisionState[], request = ""): Question[] {
+export function buildQuestions(items: Item[], states: DecisionState[], request = "", type: ProjectType = "website"): Question[] {
   const qs: Question[] = [];
-  const noun = projectNoun(items);
+  const noun = projectNoun(items, type);
   const tension = items.find((i) => i.tension && i.label === "unclear");
   if (tension) {
     const featureQuote = items
@@ -44,7 +46,24 @@ export function buildQuestions(items: Item[], states: DecisionState[], request =
 
   for (const s of states) {
     if (s.status === "settled") continue;
-    const def = CHECKLIST_BY_ID[s.id];
+    const def = decisionDef(s.id, type);
+    if (s.status === "conflict") {
+      // Round Trip v2: two answers disagree. Ask which one stands, quoting both.
+      const sides = items.filter((i) => s.itemIds.includes(i.id) && i.conflict && !i.resolved);
+      const said = (i: Item) => `“${clean(i.spans[0]?.text ?? i.quotes[0] ?? i.title)}”`;
+      const first = sides.find((i) => !i.reply) ?? sides[0];
+      const later = sides.filter((i) => i !== first).at(-1);
+      if (first && later) {
+        qs.push({
+          id: `q-${s.id}`,
+          decision: s.id,
+          tier: 1,
+          text: `Earlier you said ${said(first)}, but later ${said(later)}. Which one should we go with for ${def.title.toLowerCase()}?`,
+          examples: [clean(first.spans[0]?.text ?? first.title), clean(later.spans[0]?.text ?? later.title), "Let’s discuss"],
+        });
+        continue;
+      }
+    }
     const related = items.filter((i) => s.itemIds.includes(i.id) && i.label === "unclear" && !i.tension);
     const quoted = related.length ? quoteList(related) : null;
     const short = s.id === "deadline" && related.some((i) => i.quotes.some(isShortTime));
@@ -70,21 +89,24 @@ export function buildQuestions(items: Item[], states: DecisionState[], request =
     qs.push({ id: `q-${s.id}`, decision: s.id, tier: def.tier, text, examples: def.examples });
   }
 
-  const order = new Map(CHECKLIST.map((d, i) => [d.id, i]));
+  const order = new Map(checklistFor(type).map((d, i) => [d.id, i]));
   const ranked = qs
     .sort((a, b) => {
       if (a.id === "q-tension") return -1;
       if (b.id === "q-tension") return 1;
       // within a tier, things the client mentioned vaguely come before things never mentioned
-      const au = states.find((s) => s.id === a.decision)?.status === "unclear" ? 0 : 1;
-      const bu = states.find((s) => s.id === b.decision)?.status === "unclear" ? 0 : 1;
-      return a.tier - b.tier || au - bu || (order.get(a.decision)! - order.get(b.decision)!);
+      const st = (q: Question) => states.find((s) => s.id === q.decision)?.status;
+      const au = st(a) === "conflict" ? -1 : st(a) === "unclear" ? 0 : 1;
+      const bu = st(b) === "conflict" ? -1 : st(b) === "unclear" ? 0 : 1;
+      return a.tier - b.tier || au - bu || ((order.get(a.decision) ?? 99) - (order.get(b.decision) ?? 99));
     });
   // Business-type questions go right after the “blocks start” ones: testers said these
   // were what they most wanted asked. The checklist question they make redundant is dropped.
   const biz = businessQuestions(request, items, noun);
   if (biz.length) {
-    const replaced = new Set<string>(biz.map((b) => b.decision).filter((d) => d === "services"));
+    // A business question makes the generic question on the same topic redundant (but never a conflict question).
+    const replaced = new Set<string>(biz.map((b) => b.decision).filter((d) => d === "services" || d === "payments" || d === "slots" || d === "catalog"));
+    for (const d of [...replaced]) if (states.find((x) => x.id === d)?.status === "conflict") replaced.delete(d);
     const rest = ranked.filter((q) => !replaced.has(q.decision));
     const at = rest.findIndex((q) => q.id !== "q-tension" && q.tier > 1);
     rest.splice(at === -1 ? rest.length : at, 0, ...biz);

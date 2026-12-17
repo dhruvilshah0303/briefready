@@ -1,9 +1,11 @@
 "use client";
 
 import { useState } from "react";
-import type { DecisionState, Item, Label } from "@/lib/types";
-import { CHECKLIST } from "@/lib/checklist";
+import type { DecisionState, Item, Label, ProjectType } from "@/lib/types";
+import { checklistFor } from "@/lib/checklist";
+import type { Choice } from "@/lib/thread";
 import { Button, LabelBadge, SourceTag } from "./ui";
+import { ChoiceCard } from "./ChoiceCard";
 
 type Filter = "all" | Label;
 
@@ -27,6 +29,7 @@ function ItemCard({
 
   return (
     <li
+      id={`item-${item.id}`}
       className={`cursor-pointer rounded-lg border border-line border-l-4 bg-white px-3 py-2 ${border} ${selected ? "ring-2 ring-orange" : ""}`}
       onClick={onSelect}
     >
@@ -54,13 +57,16 @@ function ItemCard({
           <span className="font-semibold">{item.title}</span>
         )}
         {item.tension && <span className="rounded bg-orange px-1.5 text-[11px] font-bold text-white">Clash</span>}
+        {item.conflict && !item.resolved && <span className="rounded bg-orange px-1.5 text-[11px] font-bold text-white">Conflict</span>}
+        {item.change === "changed" && !item.superseded && <span className="rounded bg-teal px-1.5 text-[11px] font-bold text-white">Changed</span>}
+        {item.superseded && <span className="rounded bg-muted px-1.5 text-[11px] font-bold text-white">{item.change === "same" ? "Repeat" : "Replaced"}</span>}
       </div>
 
       {item.quotes.length > 0 && (
         <p className="mt-0.5 text-sm italic text-ink-2">
           {item.quotes.map((q) => `“${q}”`).join(" + ")}
           {item.verified && !item.edited && (
-            <span className="ml-2 not-italic text-xs font-bold text-ok" title="These exact words were found in the request">
+            <span className="ml-2 not-italic text-xs font-bold text-ok" title={item.reply ? "These exact words were found in the client’s reply" : "These exact words were found in the request"}>
               quote found ✓
             </span>
           )}
@@ -69,7 +75,7 @@ function ItemCard({
       <p className="text-[13px] text-muted">{item.reason}</p>
 
       <div className="mt-1 flex flex-wrap items-center gap-2" onClick={(e) => e.stopPropagation()}>
-        <SourceTag source={item.edited ? "user" : item.source} />
+        <SourceTag source={item.edited ? "user" : item.source} reply={item.reply} />
         <span className="flex-1" />
         <label className="sr-only" htmlFor={`lbl-${item.id}`}>Change label</label>
         <select
@@ -95,7 +101,7 @@ function ItemCard({
   );
 }
 
-function AddNote({ onAdd }: { onAdd: (item: Omit<Item, "id">) => void }) {
+function AddNote({ onAdd, type }: { onAdd: (item: Omit<Item, "id">) => void; type: ProjectType }) {
   const [open, setOpen] = useState(false);
   const [title, setTitle] = useState("");
   const [decision, setDecision] = useState<Item["decision"]>("features");
@@ -139,7 +145,7 @@ function AddNote({ onAdd }: { onAdd: (item: Omit<Item, "id">) => void }) {
         />
         <select aria-label="Topic" className="rounded border border-line px-1" value={decision} onChange={(e) => setDecision(e.target.value as Item["decision"])}>
           <option value="deliverable">Deliverable</option>
-          {CHECKLIST.map((d) => (
+          {checklistFor(type).map((d) => (
             <option key={d.id} value={d.id}>{d.title}</option>
           ))}
         </select>
@@ -155,8 +161,11 @@ function AddNote({ onAdd }: { onAdd: (item: Omit<Item, "id">) => void }) {
 }
 
 export function ReviewTab({
-  items,
+  items: allItems,
   decisions,
+  type,
+  choices,
+  onChoose,
   selected,
   onSelect,
   onChange,
@@ -165,6 +174,9 @@ export function ReviewTab({
 }: {
   items: Item[];
   decisions: DecisionState[];
+  type: ProjectType;
+  choices: Choice[];
+  onChoose: (key: string, itemId: string) => void;
   selected: string | null;
   onSelect: (id: string) => void;
   onChange: (id: string, patch: Partial<Item>) => void;
@@ -173,6 +185,11 @@ export function ReviewTab({
 }) {
   const [filter, setFilter] = useState<Filter>("all");
   const [showMissing, setShowMissing] = useState(false);
+  const [showOld, setShowOld] = useState(false);
+  // Answers replaced by a later reply stay in the history, but not in the main list.
+  const items = allItems.filter((i) => !i.superseded);
+  const old = allItems.filter((i) => i.superseded);
+  const pending = choices.filter((c) => c.chosen === null);
   const count = (l: Label) => items.filter((i) => i.label === l).length;
   const groups: Array<{ label: Label; title: string }> = [
     { label: "confirmed", title: "✓ Confirmed: the client said this" },
@@ -192,7 +209,23 @@ export function ReviewTab({
 
   return (
     <div>
-      <CoverageMap decisions={decisions} />
+      {pending.length > 0 && (
+        <section className="mb-4 space-y-2" aria-label="Conflicts to decide">
+          <h3 className="text-xs font-bold uppercase tracking-wider text-orange">
+            ⚠ {pending.length === 1 ? "1 conflict needs" : `${pending.length} conflicts need`} your choice
+          </h3>
+          {pending.map((c) => (
+            <ChoiceCard key={c.key} choice={c} onChoose={onChoose} />
+          ))}
+        </section>
+      )}
+      <CoverageMap decisions={decisions} onPick={(d) => {
+        const first = d.itemIds[0] ?? `m-${d.id}`;
+        if (d.status === "missing") setShowMissing(true);
+        setFilter("all");
+        onSelect(first);
+        requestAnimationFrame(() => document.getElementById(`item-${first}`)?.scrollIntoView({ block: "center", behavior: "smooth" }));
+      }} />
       {/* Tester feedback (session 1): “unsure which features were finalized and which were just suggestions”. */}
       <p className="mb-3 rounded-lg bg-white px-3 py-2 text-xs text-ink-2 ring-1 ring-line">
         <b className="text-ok">✓ Confirmed</b> = the client wrote it (their exact words are shown).{" "}
@@ -211,6 +244,12 @@ export function ReviewTab({
           </button>
         ))}
       </div>
+      {items.length === 0 && <p className="rounded-lg border border-dashed border-line bg-white p-4 text-sm text-muted">No items yet.</p>}
+      {filter !== "all" && items.filter((i) => i.label === filter).length === 0 && (
+        <p className="rounded-lg border border-dashed border-line bg-white p-4 text-sm text-muted">
+          {filter === "confirmed" ? "Nothing is confirmed yet: the request doesn’t state anything clearly enough." : filter === "unclear" ? "Nothing vague: every point is either confirmed or missing." : "Nothing is missing: every decision on the checklist is covered."}
+        </p>
+      )}
       {filter === "all" ? (
         groups.map((g) => {
           const list = items.filter((i) => i.label === g.label);
@@ -237,18 +276,27 @@ export function ReviewTab({
       ) : (
         <ul className="space-y-2">{items.filter((i) => i.label === filter).map(card)}</ul>
       )}
+      {old.length > 0 && (
+        <section className="mb-4" aria-label="Earlier answers">
+          <button className="text-xs font-bold uppercase tracking-wider text-muted hover:text-ink" onClick={() => setShowOld(!showOld)} aria-expanded={showOld}>
+            {showOld ? "▾" : "▸"} Earlier answers, replaced or repeated later ({old.length})
+          </button>
+          {showOld && <ul className="mt-2 space-y-2 opacity-75">{old.map(card)}</ul>}
+        </section>
+      )}
       <div className="mt-3">
-        <AddNote onAdd={onAdd} />
+        <AddNote onAdd={onAdd} type={type} />
       </div>
     </div>
   );
 }
 
-/** Improvement ②: the 12 checklist decisions at a glance. */
-export function CoverageMap({ decisions }: { decisions: DecisionState[] }) {
+/** The checklist decisions for this project type at a glance. Click one to jump to its item. */
+export function CoverageMap({ decisions, onPick }: { decisions: DecisionState[]; onPick?: (d: DecisionState) => void }) {
   const settled = decisions.filter((d) => d.status === "settled").length;
-  const cls = { settled: "bg-ok-bg text-ok", unclear: "bg-warn-bg text-warn", missing: "bg-bad-bg text-bad" };
-  const icon = { settled: "✓", unclear: "?", missing: "○" };
+  const cls = { settled: "bg-ok-bg text-ok", unclear: "bg-warn-bg text-warn", missing: "bg-bad-bg text-bad", conflict: "bg-orange text-white" };
+  const icon = { settled: "✓", unclear: "?", missing: "○", conflict: "⚠" };
+  const word = { settled: "settled", unclear: "unclear", missing: "missing", conflict: "conflict: two answers disagree" };
   return (
     <section className="mb-4 rounded-lg border border-line bg-white p-3" aria-label="Decision checklist">
       <div className="mb-2 flex items-baseline justify-between">
@@ -259,9 +307,16 @@ export function CoverageMap({ decisions }: { decisions: DecisionState[] }) {
       </div>
       <div className="grid grid-cols-3 gap-1.5 sm:grid-cols-4">
         {decisions.map((d) => (
-          <div key={d.id} className={`rounded px-2 py-1 text-xs font-bold ${cls[d.status]}`} title={`${d.title}: ${d.status}`}>
+          <button
+            key={d.id}
+            type="button"
+            onClick={() => onPick?.(d)}
+            className={`rounded px-2 py-1 text-left text-xs font-bold hover:ring-2 hover:ring-teal/40 ${cls[d.status]}`}
+            title={`${d.title}: ${word[d.status]}. Click to see it.`}
+            aria-label={`${d.title.replace(" (who provides it)", "")}: ${word[d.status]}`}
+          >
             <span aria-hidden>{icon[d.status]}</span> {d.title.replace(" (who provides it)", "")}
-          </div>
+          </button>
         ))}
       </div>
     </section>

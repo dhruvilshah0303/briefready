@@ -1,6 +1,6 @@
 # Team contributions
 
-> This is what each of us actually did. Most commits are pushed from Dhruvil’s account; Hetavi’s work is in her own commits (`101b2d1`, `fb0f46f`) and as co-author on `8fb0d4e`. Judges can ask either of us to explain any part (Rule 16).
+> This is what each of us actually did. Most commits are pushed from Dhruvil’s account; Hetavi’s Round 2 work is in her own commits (`101b2d1`, `fb0f46f`) and as co-author on `8fb0d4e`. Judges can ask either of us to explain any part (Rule 16).
 
 ## Dhruvil Shah (team lead): most of the build
 
@@ -19,6 +19,11 @@
 
 - **Usability pass** (her commit `fb0f46f`): “How it works” steps and loading progress (`HowItWorks.tsx`, `LoadingSteps.tsx`), review list grouped by label with Missing collapsed (`ReviewTab.tsx`), Ctrl+Enter shortcut and focus moved to results (`page.tsx`), skip link and theme colour (`layout.tsx`), reduced-motion support (`globals.css`), app icon (`icon.svg`) and 404 page (`not-found.tsx`)
 - **User-testing evidence:** the screenshots from all three test sessions (`docs/user-testing/`), co-author on the commit that applied the testers’ feedback (`8fb0d4e`)
+
+## Round 3
+
+- **Dhruvil Shah:** built the three Round 3 improvements (Client-Reply Round Trip v2, project-type checklists and business types, Privacy Shield), the reliability and usability work, the end-to-end tests and CI, and wrote the documentation and the final PDF.
+- **Hetavi Desai:** tested the Round 3 features and reviewed the documentation and the final PDF.
 
 ## Planned vs actual
 

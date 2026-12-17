@@ -1,8 +1,8 @@
 // The pipeline: prepare → rule checks → AI step → quote check → clash check
 // → checklist (Missing) → questions → brief.
 
-import type { Analysis, DecisionId, Item } from "./types";
-import { CHECKLIST } from "./checklist";
+import type { Analysis, DecisionId, Item, ProjectType } from "./types";
+import { checklistFor, decisionDef, detectProjectType } from "./checklist";
 import { cleanRequest, makeId, MAX_CHARS } from "./text";
 import { findFacts, findMentions, findVague, stripVague, type VagueResult } from "./rules";
 import { specificTitle, verifyItem } from "./verify";
@@ -20,7 +20,7 @@ function vagueItems(vague: VagueResult[]): Item[] {
   return vague.map((v) => ({
     id: makeId("v"),
     decision: v.decision,
-    title: CHECKLIST.find((d) => d.id === v.decision)!.title,
+    title: decisionDef(v.decision).title,
     label: "unclear",
     reason: `“${v.text}”: ${v.reason}`,
     quotes: [v.text],
@@ -63,11 +63,11 @@ function deliverableItem(request: string): Item | null {
 }
 
 /** Rule-only items for when the AI isn't available. */
-function ruleOnlyItems(request: string): Item[] {
+function ruleOnlyItems(request: string, type: ProjectType): Item[] {
   const items: Item[] = [];
   const d = deliverableItem(request);
   if (d) items.push(d);
-  for (const def of CHECKLIST) {
+  for (const def of checklistFor(type)) {
     const re = new RegExp(def.keywords.source, def.keywords.flags.replace("g", "") + "g");
     for (const s of findMentions(request, def.keywords)) {
       re.lastIndex = 0;
@@ -91,13 +91,13 @@ function ruleOnlyItems(request: string): Item[] {
 }
 
 /** Recalculate everything that depends on the items. Used by the server and after user edits. */
-export function recompute(request: string, itemsIn: Item[], vague: VagueResult[] = findVague(request)) {
+export function recompute(request: string, itemsIn: Item[], type: ProjectType = "website") {
   const base = itemsIn.filter((i) => !(i.source === "checklist" && i.label === "missing" && !i.edited));
-  const items = [...base, ...missingItems(base)];
-  const decisions = decisionStates(items);
-  const questions = buildQuestions(items, decisions, request);
-  const brief = composeBrief(items);
-  const count = (l: Item["label"]) => items.filter((i) => i.label === l).length;
+  const items = [...base, ...missingItems(base, type)];
+  const decisions = decisionStates(items, type);
+  const questions = buildQuestions(items, decisions, request, type);
+  const brief = composeBrief(items, type);
+  const count = (l: Item["label"]) => items.filter((i) => i.label === l && !i.superseded).length;
   return {
     items,
     decisions,
@@ -128,17 +128,14 @@ export async function analyze(raw: string, opts: AnalyzeOptions): Promise<Analys
   let downgraded = 0;
   let aiSuggested = 0;
   let verifiedQuotes = 0;
+  let aiType: string | undefined;
 
   if (opts.extractor) {
     try {
       const { result, model: used } = await opts.extractor(request);
       mode = "ai";
       model = used;
-      if (result.projectType !== "website") {
-        warnings.push(
-          `This looks like ${/^[aeiou]/i.test(result.projectType) ? "an" : "a"} ${result.projectType} project. Our checklist is built for websites, so some questions may not fit yet.`,
-        );
-      }
+      aiType = result.projectType;
       for (const s of result.items) {
         const suggested: Item = {
           id: makeId("a"),
@@ -167,7 +164,13 @@ export async function analyze(raw: string, opts: AnalyzeOptions): Promise<Analys
     warnings.push("Limited analysis: no AI key is set, so only our rule checks ran.");
   }
 
-  if (mode === "rules") items = ruleOnlyItems(request);
+  // Improvement 2: the checklist depends on the project type, chosen by our code from the client's words.
+  const { type: projectType, quote: projectTypeQuote } = detectProjectType(request, aiType);
+  if (aiType === "design" || aiType === "other") {
+    warnings.push("This doesn’t look like a website, app, store or booking system, so some checklist questions may not fit. You can change the project type above the checklist.");
+  }
+
+  if (mode === "rules") items = ruleOnlyItems(request, projectType);
 
   // If the AI forgot the main deliverable ("website", "app"...) or it couldn't be confirmed, our own rule adds it.
   if (!items.some((i) => i.decision === "deliverable" && i.label === "confirmed")) {
@@ -205,7 +208,9 @@ export async function analyze(raw: string, opts: AnalyzeOptions): Promise<Analys
       (i) =>
         !(
           i.id.startsWith("k") &&
-          items.some((o) => o !== i && o.decision === i.decision && (o.id.startsWith("v") || o.label === "confirmed"))
+          (items.some((o) => o !== i && o.decision === i.decision && (o.id.startsWith("v") || o.label === "confirmed")) ||
+            // a generic mention inside a sentence that a confirmed fact already explains (“Pages: Home, Menu and Contact” is not a feature)
+            items.some((o) => o.label === "confirmed" && o.spans.some((s) => i.spans.some((t) => s.start <= t.start + 2 && s.end >= t.end - 2))))
         ),
     );
   }
@@ -216,12 +221,14 @@ export async function analyze(raw: string, opts: AnalyzeOptions): Promise<Analys
   // Order items by where they appear in the request.
   items.sort((a, b) => (a.spans[0]?.start ?? Infinity) - (b.spans[0]?.start ?? Infinity));
 
-  const r = recompute(request, items, vague);
+  const r = recompute(request, items, projectType);
   return {
     version: 1,
     mode,
     model,
     request,
+    projectType,
+    projectTypeQuote,
     items: r.items,
     decisions: r.decisions,
     questions: r.questions,

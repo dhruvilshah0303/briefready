@@ -130,5 +130,14 @@ export function specificTitle(item: Item, text: string): string {
   const fact = findFacts(text).find(
     (f) => f.decision === item.decision && item.spans.some((s) => s.start < f.end && s.end > f.start),
   );
-  return fact ? fact.title : item.title;
+  if (fact) return fact.title;
+  // “Required pages” for “Pages: Home, Menu and Contact” → use the client's own words.
+  const GENERIC = /^(the |required |client'?s? )?(pages?( needed| list)?|budget( amount)?|deadline( date)?|launch date|date)$/i;
+  const q = item.spans[0]?.text ?? item.quotes[0];
+  if (GENERIC.test(item.title.trim()) && q) {
+    const words = q.replace(/^\s*(pages?|budget|deadline)\s*(is|are|:|-)?\s*/i, "").replace(/[.\s]+$/, "");
+    const label = { deadline: "Deadline", budget: "Budget", pages: "Pages" }[item.decision as "deadline" | "budget" | "pages"];
+    if (words) return `${label}: ${words}`;
+  }
+  return item.title;
 }

@@ -47,6 +47,11 @@ export async function POST(req: Request) {
   }
 
   // We never log or store the request text.
-  const analysis = await analyze(text, { extractor: geminiExtractorFromEnv() });
-  return NextResponse.json(analysis, { headers: { "Cache-Control": "no-store" } });
+  try {
+    const analysis = await analyze(text, { extractor: geminiExtractorFromEnv() });
+    return NextResponse.json(analysis, { headers: { "Cache-Control": "no-store" } });
+  } catch {
+    // analyze() already falls back to rule checks if the AI fails; this only catches a bug in our own code.
+    return NextResponse.json({ error: "Something went wrong while checking the request. Please try again." }, { status: 500 });
+  }
 }

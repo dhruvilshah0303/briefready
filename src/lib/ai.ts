@@ -13,7 +13,7 @@ export const AiItemSchema = z.object({
   reason: z.string().max(200).default(""),
 });
 export const AiResultSchema = z.object({
-  projectType: z.enum(["website", "app", "design", "other"]),
+  projectType: z.enum(["website", "app", "store", "booking", "design", "other"]),
   items: z.array(AiItemSchema).max(40),
 });
 export type AiResult = z.infer<typeof AiResultSchema>;
@@ -33,9 +33,11 @@ Rules:
 - Do NOT list things the request does not mention. Missing details are found by other code.
 - If the request says who the client is or what the business does (e.g. "we run a small bakery"), include one "goal" item for it. Its title names the client or business (e.g. "Small bakery in Nadiad", "Multispeciality hospital"), not the thing to build; put the thing to build in a separate "deliverable" item.
 - Use "pages" ONLY when the client names specific pages/screens or a number of pages. Showing information (a menu, prices, a gallery) is a "features" item, not a page.
-- "decision" is the topic: goal (who the client is / what the site is for), pages, features, content (who provides text/photos/logo), design, deadline, budget, hosting (domain/hosting), services (payments, social media, WhatsApp, maps...), signoff (who approves), done (definition of done), support (after launch), deliverable (the main thing to build, e.g. "website", "logo").
+- "decision" is the topic: goal (who the client is / what the site is for), pages (pages or app screens), features, content (who provides text/photos/logo), design, deadline, budget, hosting (domain/hosting, app store publishing), services (social media, WhatsApp, maps and other connected tools), signoff (who approves), done (definition of done), support (after launch), deliverable (the main thing to build, e.g. "website", "app", "logo").
+  More specific topics, use them when they fit: platforms (Android / iOS), accounts (sign up, login, OTP), admin (admin panel, managing data), notifications, catalog (products, sizes, stock), payments (UPI, cards, cash on delivery, GST invoices), shipping (delivery areas, courier, shipping charges), returns (returns, refunds, exchanges), slots (what can be booked, slot length, opening times), reminders (booking confirmations and reminders), cancellations (cancelling, rescheduling, no-shows).
+- Placeholders like [PHONE 1], [EMAIL 1] or [NAME 1] stand for personal details hidden before you saw the text. Copy them exactly as written in quotes. Never guess what they hide.
 - "reason" is one short sentence explaining the label.
-- projectType: website, app, design or other.
+- projectType: website, app (mobile app), store (online store / e-commerce), booking (booking or appointment system), design (logo, graphics) or other.
 - If a <questions> block is given, the <request> text is the client's REPLY to those questions. Use the questions only to understand the reply. Quotes must still be copied only from the <request> text.
 Return JSON only.`;
 
@@ -43,7 +45,7 @@ Return JSON only.`;
 const GEMINI_SCHEMA = {
   type: "OBJECT",
   properties: {
-    projectType: { type: "STRING", enum: ["website", "app", "design", "other"] },
+    projectType: { type: "STRING", enum: ["website", "app", "store", "booking", "design", "other"] },
     items: {
       type: "ARRAY",
       items: {

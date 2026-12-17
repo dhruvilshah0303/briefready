@@ -40,9 +40,10 @@ describe("client-reply round trip (Improvement ③)", () => {
     expect(r.items.find((i) => i.title === "Instagram feed")!.label).toBe("unclear");
   });
 
-  it("ignores answers about decisions that weren't open", async () => {
+  it("keeps answers about decisions that were already settled, so a change can be detected (Round Trip v2)", async () => {
     const r = await analyzeReply("It's a website. Budget ₹10,000.", ["deadline"], [], { extractor: null });
-    expect(r.items.some((i) => i.decision === "budget")).toBe(false);
+    expect(r.items.some((i) => i.decision === "budget" && i.label === "confirmed")).toBe(true);
+    expect(r.items.some((i) => i.decision === "deliverable")).toBe(false);
   });
 });
 

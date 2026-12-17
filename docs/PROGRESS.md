@@ -1,4 +1,4 @@
-# Progress against our Round 1 plan
+# Progress against our Round 1 plan (and Round 3 summary)
 
 ## Build schedule (from the plan)
 
@@ -9,7 +9,7 @@
 | B3 | Review screen + editing | ✅ Split view, click-to-highlight, change label, edit, delete, add own item |
 | B4 | Brief, questions, export | ✅ Editable brief, checklist, top 5 questions, copy / Markdown / print |
 | B5 | Decision Coverage Map ② + ranking | ✅ `src/lib/checklist.ts`, `src/lib/coverage.ts`, `src/lib/questions.ts` |
-| B6 | Testing + user feedback | ✅ 37 unit tests, evaluation script, CI on every push. 3 real user-testing sessions with fixes: see `USER_TESTING.md` |
+| B6 | Testing + user feedback | ✅ 100 unit tests, 21 end-to-end tests, evaluation script, CI on every push. 3 real user-testing sessions with fixes: see `USER_TESTING.md` |
 
 ## Cut line check
 
@@ -53,6 +53,8 @@
 - **“...” in AI quotes.** For “Build a modern website quickly.” the AI quoted “Build a ... website”. Our check correctly refused it, because those exact words aren’t in the request, but that left the brief with no deliverable. Now “...” splits a quote into pieces that are each checked, and our deliverable rule steps in whenever no deliverable is confirmed.
 - **Vague words inside Confirmed titles.** The AI titled a confirmed deliverable “Simple website”, so the brief showed a vague word as if it were agreed. Confirmed titles now have vague words removed (“Simple website” → “Website”); the vague word itself still shows up as an Unclear item.
 - **Duplicate deliverable.** Gemini once suggested “Build a modern website” with quote pieces in the wrong order. It was correctly left unverified, but it showed next to our verified “Website”. Unverified AI deliverables are now dropped when our rule finds a verified one.
+- **Garbled AI quote shown to the client.** For our Hinglish sample, Gemini once returned “₹8,000” as “•8,000”. The quote check correctly kept it out of Confirmed, but the budget question still quoted the garbled text, and the item kept Budget open even though our rule had read ₹8,000 from the request. Questions now quote only words that really are in the request, and an unverified AI item can’t keep a decision open.
+- **Generic title for pages.** In a real client reply (“Pages: Home, Menu and Contact”), Gemini titled the item “Required pages”, so the brief said *Pages: Required pages*. Generic titles for pages, budget and deadline are now replaced with the client’s own words: *Pages: Home, Menu and Contact*.
 - **Real output kept as a test.** We recorded real Gemini suggestions from the live site (`fixtures/live-gemini-bakery.json`) and replay them in tests.
 - **Deadline hidden by the budget.** In rule-only mode, “Budget is low and we need it urgently before Diwali” showed the deadline as *Missing*: the Budget item covered the whole sentence and hid “urgently”. A vague word is now only hidden by a specific item on the *same* topic.
 - **Clash check missed everyday wording.** “Budget is low” wasn’t in our tight-budget list, so the budget-vs-deadline clash never fired, even in AI mode. Added “budget is low”, “low cost”, “minimum budget”, “budget kam” and similar. This exact message is now a test.
@@ -82,8 +84,11 @@ We ran our 4 sample requests and the 3 real requests from user testing (`fixture
 
 Every Confirmed item, in every request, quotes words that really are in the request. The 2 quotes that weren't found word for word were kept out of Confirmed. Each answer took about 1–2 seconds. The same 7 requests also run in rule-only mode on every push (`npm run eval` in CI), with the same result: 0.
 
-## Next (Round 3)
+## Round 3 (finished)
 
-- Improvement ③ polish: highlight the answered words in the reply, undo a reply, test on more real client replies.
-- More business types (education, real estate, services), and a checklist for app projects, not only websites.
-- Test with freelancers as well (our 3 testers were clients), and grow the set of real requests in `fixtures/requests.json`.
+The three improvements we named at the end of Round 2 are delivered: **Client-Reply Round Trip v2**, **checklists for each project type + 8 kinds of business**, and the **Privacy Shield**. Details, including what we changed from the commitment and why, are in [CHANGELOG.md](CHANGELOG.md). Testing is in [TESTING.md](TESTING.md); what comes next is in [ROADMAP.md](ROADMAP.md).
+
+From the Round 2 “next” list:
+- Improvement ③ polish (highlight answered words, undo a reply): ✅ done as part of Round Trip v2. Testing on more *real* client replies: not done; our reply tests are written by us (see CHANGELOG).
+- More business types and an app checklist: ✅ done (8 business types; app, store and booking checklists).
+- Testing with freelancers: not done in Round 3; still on the roadmap.

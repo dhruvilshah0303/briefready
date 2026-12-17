@@ -62,8 +62,16 @@ export function BriefTab({
                       </form>
                     ) : (
                       <div className="flex flex-wrap items-center gap-2">
-                        {value ? <span>{value}</span> : <TbcBadge />}
-                        {value && <SourceTag source={isUser ? "user" : f.sources[0] ?? "request"} />}
+                        {f.conflict?.length && !(f.key in overrides) ? (
+                          <span className="rounded bg-[#fff4ec] px-2 py-0.5 text-sm text-orange">
+                            ⚠ Conflict: {f.conflict.map((c) => `“${c}”`).join(" or ")}. Choose one in Review.
+                          </span>
+                        ) : value ? (
+                          <span>{value}</span>
+                        ) : (
+                          <TbcBadge />
+                        )}
+                        {value && <SourceTag source={isUser ? "user" : f.reply ? "reply" : (f.sources[0] ?? "request")} reply={isUser ? undefined : f.reply} />}
                         <span className="flex-1" />
                         <button
                           className="no-print text-xs font-semibold text-teal hover:underline"

@@ -1,0 +1,87 @@
+# Testing
+
+We test BriefReady at four levels. Everything except the live checks runs automatically on every push (GitHub Actions, see the CI badge in the README).
+
+| Level | What | How many | Command |
+|---|---|---|---|
+| Unit tests | The engine: quote check, rules, checklists, questions, brief, Privacy Shield, reply thread | **100** | `npm test` |
+| End-to-end tests | The main journeys in a real browser against a production build, with no AI key (rule-only mode) | **21** (20 desktop + 1 phone) | `npm run build && npm run test:e2e` |
+| Evaluation | 6 sample requests + 3 real requests from user testing; fails if any Confirmed item lacks a verified quote | 9 requests, result **0** | `npm run eval` |
+| Live checks | The deployed site with the real Gemini model | see below | by hand / browser |
+
+Real users: 3 user-testing sessions with small business owners, each followed by fixes. See [USER_TESTING.md](USER_TESTING.md).
+
+## Unit tests (100)
+
+| File | Tests | What it covers |
+|---|---|---|
+| `tests/engine.test.ts` | 31 | Quote matching (whole words, pieces in order, “...”), added facts (“four” = “4”), vague words incl. Hinglish, very short deadlines, the clash check, rule-only mode, prompt injection, the brief never containing invented details, business questions, garbled AI quotes never shown to the client, one test per real user-testing request |
+| `tests/project-types.test.ts` | 25 | **Improvement 2**: project type detection for 8 real-style requests; the AI’s guess alone never decides; each type’s checklist; app and store questions; switching type keeps confirmed items; 8 business types; no false matches |
+| `tests/privacy.test.ts` | 28 | **Improvement 3**: 15 kinds of personal detail found; 7 normal project details left alone (amounts, dates, order numbers, business names, Instagram handles); nothing personal left in what is sent; same detail → same placeholder; un-hide; masked questions; the quote check works on masked text and maps back exactly; replies use the same table |
+| `tests/thread.test.ts` | 9 | **Improvement 1**: reading dates, amounts and pages; comparing by value; repeat → nothing changes; deliberate change → applied and reversible; conflict → brief waits and a question is asked; adding a page is a visible change; undo restores exactly; history order; answering an open question |
+| `tests/reply.test.ts` | 5 | Replies are quote-checked against the reply text, not the request |
+| `tests/live-fixture.test.ts` | 2 | Real Gemini output recorded from the live site, replayed through the current code |
+
+## End-to-end tests (21)
+
+Run in Chromium with Playwright against `next start`. No AI key, so they also prove the product works when the AI is unavailable.
+
+| Journey | Checks |
+|---|---|
+| Main journey | Sample → analyse → checklist and clash visible → click a highlighted phrase → brief “To be confirmed” → copy brief → questions (clash first) → copy questions (clipboard content checked) → client reply → brief shows the reply’s values, tagged “from client reply 1” |
+| Quote check tester | “Made-up words” is rejected on screen |
+| Editing | Add your own item → tagged “added by you” → the checklist decision becomes settled |
+| Privacy Shield | Preview lists 3 details and shows the masked text; **the network traffic is read and must not contain the phone number, email or name** (request and reply); the real details are shown on screen with 🔒; un-hiding a detail sends it |
+| Round Trip v2 | A change (“postpone… instead”) is applied, a different budget becomes a conflict; the brief shows the conflict; the first question asks which one stands; choosing in Review fills the brief; “Use this instead” reverses the change; history; highlighted reply words; undo restores the brief; the same reply can’t be added twice |
+| Project types | An Android app request uses the app checklist and shows the client’s words; no website wording in questions; switching to Online store shows shipping; salon request gets salon questions |
+| Reliability | Empty and blank input can’t be sent (button and Ctrl+Enter); a double click sends one request; refresh keeps the draft, replies and conflicts; a server error (HTML 500) shows a clear message and keeps the text; offline shows a clear message; rate limit (429) shows the server’s message; a broken saved draft starts fresh; New request asks first; the API rejects empty (400), too long (413), malformed JSON (400) and unknown decisions (400) and accepts emoji-only text; unknown pages show a friendly 404 |
+| Phone (Pixel 7 size) | Sample → analyse → all four tabs reachable; nothing wider than the screen |
+
+## Evaluation (`npm run eval`, rule-only)
+
+| Request | Type | Confirmed | Unclear | Missing | Settled |
+|---|---|---|---|---|---|
+| Sample: one-liner | website | 1 | 2 | 10 | 0/12 |
+| Sample: bakery | website | 1 | 9 | 5 | 0/12 |
+| Sample: coaching (Hinglish) | website | 2 | 4 | 8 | 1/12 |
+| Sample: dental clinic | website | 4 | 5 | 4 | 3/12 |
+| Sample: saree store | store | 3 | 5 | 8 | 2/15 |
+| Sample: gym app | app | 2 | 4 | 10 | 1/15 |
+| Tester 1: cloud kitchen app | app | 1 | 2 | 13 | 0/15 |
+| Tester 2: hospital website | website | 2 | 1 | 10 | 1/12 |
+| Tester 3: clothing brand | website | 3 | 0 | 10 | 2/12 |
+
+**Confirmed items without a verified quote: 0.** With the live AI (Round 2 run on the same 7 requests that existed then): 38 AI suggestions, 36 quotes verified, 2 kept out of Confirmed, 0 Confirmed items without a verified quote.
+
+## What the Privacy Shield misses (tested, reported openly)
+
+| Written like this | Hidden? |
+|---|---|
+| “Dr. Mehta”, “this is Priya Shah”, “I am Rahul Verma”, “my name is…”, “Thanks,\nAnjali” | Yes |
+| “Rahul will approve” (no intro word) | **No** |
+| “Sweet Treats bakery” (business name) | No, by design |
+| “Shop No. 12, Alkapuri Road”, “Our address is …” | Yes |
+| “12 Alkapuri Road” with no keyword | **No** |
+| “98765 43210”, “+91 98765 43210”, “098765-43210”, “0265-2345678” | Yes |
+| “98765.43210” (dots) | **No** |
+
+The “See exactly what will be sent” preview is there so the user can catch these before sending.
+
+## Bugs found by testing in Round 3 (all fixed, each now a test)
+
+| Found by | Bug | Fix |
+|---|---|---|
+| Live AI output | Gemini returned “₹8,000” as “•8,000”; the quote check kept it out of Confirmed, but the budget question quoted the garbled text | Questions quote only words that really are in the text; an unverified AI item can’t keep a decision open |
+| Live AI output | A reply item titled “Required pages” hid the actual pages in the brief | Generic titles for pages, budget and deadline are replaced with the client’s words |
+| Unit test | “book appointments online” counted as a booking *system* because “appointments” contains “app” | Word boundaries in the type rules |
+| Unit test | “1.5 lakh” read as 5 lakh | The money reader now includes the digits before the decimal point |
+| Privacy test | “Office 0265-2345678” was taken as an address, hiding the phone number wrongly | Address numbers can’t be the start of a phone number |
+| Privacy test | Intro words were case-insensitive, so “this is Priya Shah from…” also hid “from” | Names must be capitalised; only the intro words ignore case |
+| End-to-end test | The brief said “from client reply” without saying which reply | Brief rows show “from client reply N” |
+| End-to-end test | Decision chips were read by screen readers as “Budget : settled” | Proper labels on each chip |
+| Rule-only check | “Pages: Home, Menu and Contact” was only “mentioned” without the AI, and “Menu” was also flagged as a feature | Page lists are read by our rules; a generic mention inside a confirmed fact is dropped |
+| Visual check | The history showed the clash item as a budget answer | The clash item is left out of the history |
+
+## Live checks on the deployed site
+
+See the section added after deployment below.

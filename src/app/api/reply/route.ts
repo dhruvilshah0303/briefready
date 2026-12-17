@@ -10,7 +10,7 @@ export const maxDuration = 60;
 
 const Body = z.object({
   reply: z.string(),
-  open: z.array(z.enum(DECISION_IDS)).max(12),
+  open: z.array(z.enum(DECISION_IDS)).max(DECISION_IDS.length),
   questions: z.array(z.string().max(400)).max(10),
 });
 
@@ -40,6 +40,10 @@ export async function POST(req: Request) {
   }
 
   // We never log or store the reply text.
-  const result = await analyzeReply(reply, body.open, body.questions, { extractor: geminiExtractorFromEnv() });
-  return NextResponse.json(result, { headers: { "Cache-Control": "no-store" } });
+  try {
+    const result = await analyzeReply(reply, body.open, body.questions, { extractor: geminiExtractorFromEnv() });
+    return NextResponse.json(result, { headers: { "Cache-Control": "no-store" } });
+  } catch {
+    return NextResponse.json({ error: "Something went wrong while checking the reply. Please try again." }, { status: 500 });
+  }
 }

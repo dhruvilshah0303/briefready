@@ -203,6 +203,17 @@ export function findFacts(text: string): Fact[] {
     facts.push({ decision: "budget", start, end, text: m[1], title: `Budget: ${m[1]}` });
   }
   add(PAGECOUNT_RE, "pages", (s) => `Pages: ${s}`);
+  // A list of pages: “Pages: Home, Menu and Contact”, “pages like Home, About, Contact”.
+  for (const m of text.matchAll(/\b(?:[Pp]ages?|[Ss]creens?|PAGES?)\s*(?:(?:are|like|include|including|needed|will be)\s*[:\-]?|[:\-])\s*((?:[A-Z][\w’'-]*(?:\s+[A-Za-z][\w’'-]*){0,2})(?:\s*,\s*(?:and\s+)?[A-Za-z][\w’'-]*(?:\s+[A-Za-z][\w’'-]*){0,2}){0,10}(?:\s*,?\s*(?:and|&)\s+[A-Za-z][\w’'-]*(?:\s+[A-Za-z][\w’'-]*){0,2})?)/g)) {
+    const list = m[1].trim();
+    if (!/,|\band\b|&/.test(list)) continue; // one word is not a list
+    const start = m.index!;
+    const end = m.index! + m[0].length;
+    if (facts.some((f) => f.decision === "pages" && start < f.end && end > f.start)) continue;
+    facts.push({ decision: "pages", start, end, text: m[0], title: `Pages: ${list}` });
+  }
+  // App platforms named outright: “Android”, “iOS”, “Android and iPhone”.
+  add(/\b(?:android(?:\s+(?:and|&)\s+(?:ios|iphone))?|(?:ios|iphone)(?:\s+(?:and|&)\s+android)?)\b/i, "platforms", (s) => `Platforms: ${s.replace(/\bios\b/i, "iOS").replace(/\bandroid\b/i, "Android").replace(/\biphone\b/i, "iPhone")}`);
   return facts;
 }
 

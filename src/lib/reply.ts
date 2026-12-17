@@ -5,7 +5,7 @@
 
 import type { DecisionId, Item } from "./types";
 import type { Extractor } from "./ai";
-import { CHECKLIST } from "./checklist";
+import { ALL_DECISIONS, decisionDef } from "./checklist";
 import { cleanRequest, makeId, MAX_CHARS, splitSentences } from "./text";
 import { findFacts, findVague, stripVague } from "./rules";
 import { specificTitle, verifyItem } from "./verify";
@@ -27,7 +27,9 @@ export async function analyzeReply(
   const reply = cleanRequest(raw).slice(0, MAX_CHARS);
   const vague = findVague(reply);
   const warnings: string[] = [];
-  const keep = (d: Item["decision"]) => d !== "deliverable" && (open.includes(d as DecisionId) || d === "features" || d === "services");
+  // Round Trip v2: a reply may answer an open question OR change something already confirmed,
+  // so every topic is kept. Comparing it with earlier answers happens in thread.ts.
+  const keep = (d: Item["decision"]) => d !== "deliverable";
   let items: Item[] = [];
   let mode: ReplyAnalysis["mode"] = "rules";
   let model: string | null = null;
@@ -83,7 +85,7 @@ export async function analyzeReply(
 
   // Without the AI, note which open topics the reply mentions (needs checking).
   if (mode === "rules") {
-    for (const def of CHECKLIST) {
+    for (const def of ALL_DECISIONS) {
       if (!open.includes(def.id) || items.some((i) => i.decision === def.id)) continue;
       const s = splitSentences(reply).find((x) => def.keywords.test(x.text));
       if (!s) continue;
@@ -107,7 +109,7 @@ export async function analyzeReply(
     items.push({
       id: makeId("r"),
       decision: v.decision,
-      title: CHECKLIST.find((d) => d.id === v.decision)!.title,
+      title: decisionDef(v.decision).title,
       label: "unclear",
       reason: `“${v.text}”: ${v.reason}`,
       quotes: [v.text],

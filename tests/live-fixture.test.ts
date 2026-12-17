@@ -27,5 +27,7 @@ describe("real Gemini output, replayed (live site, 2026-12-10)", () => {
     const after = recompute(a.request, [...a.items, ...r.items]);
     const status = (id: string) => after.decisions.find((d) => d.id === id)!.status;
     for (const id of ["deadline", "budget", "pages", "services"]) expect(status(id), id).toBe("settled");
+    // Gemini titled the pages item “Required pages”; the brief must show the client's actual pages
+    expect(after.brief.fields.find((f) => f.key === "pages")!.value).toBe("Home, Menu and Contact");
   });
 });

@@ -303,9 +303,25 @@ describe("full pipeline", () => {
     const after = recompute(shop.request, [...shop.items, reply]);
     expect(after.questions.some((q) => q.id === "q-biz-retail-products")).toBe(false);
     // no business match → no business questions, and the usual limit of 8
-    const plain = await qs("I need a portfolio website for my photography.");
+    const plain = await qs("I need a portfolio website for my architecture work.");
     expect(plain.some((q) => q.business)).toBe(false);
     expect(plain.length).toBeLessThanOrEqual(8);
+  });
+
+  it("never quotes a garbled, unverified AI quote back to the client (live Gemini output)", async () => {
+    // Real Gemini output for our Hinglish sample: it returned “₹8,000” as “•8,000” / “†8,000”.
+    const t = SAMPLES.find((s) => s.id === "coaching")!.text;
+    const a = await analyze(t, {
+      extractor: fake({
+        projectType: "website",
+        items: [{ decision: "budget", title: "Around 8000 rupees", label: "confirmed", quotes: ["Budget kam hai, around •8,000.", "†8,000"], reason: "" }],
+      }),
+    });
+    expect(a.items.find((i) => i.title === "Around 8000 rupees")!.label).toBe("unclear");
+    expect(a.questions.map((q) => q.text).join(" ")).not.toMatch(/[•†]/);
+    // our rule still reads the amount from the client's text, so Budget is settled
+    expect(a.decisions.find((d) => d.id === "budget")!.status).toBe("settled");
+    expect(a.brief.fields.find((f) => f.key === "budget")!.value).toMatch(/8,000/);
   });
 
   it("treats “four” and “4” as the same fact", () => {

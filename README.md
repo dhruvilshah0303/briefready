@@ -4,162 +4,173 @@
 
 **Paste a client’s message. See what they actually asked for, what’s still vague, and what nobody has decided yet.**
 
-BriefReady turns one vague project request (like *“Build a modern website quickly”*) into an honest, editable draft brief. Every point is labelled **✓ Confirmed**, **? Unclear** or **○ Missing**, Confirmed and Unclear items quote the client’s exact words, and the open decisions become a short, ranked list of questions to send to the client.
+BriefReady turns one vague project request (like *“Build a modern website quickly”*) into an honest, editable draft brief. Every point is labelled **✓ Confirmed**, **? Unclear** or **○ Missing**. Confirmed and Unclear items quote the client’s exact words, and the open decisions become a short, ranked list of questions to send to the client. When the client replies, the brief updates, and any change or contradiction is shown before it goes in.
 
 Our one rule: **quote it or ask it.** If a detail can’t be quoted from the client’s own words, BriefReady never treats it as agreed.
 
-> Team **Duo Dynamic** (Dhruvil Shah, Hetavi Desai) · CodeEncoders India 2026, National Hackathon · Round 2: The Build
+> Team **Duo Dynamic** (Dhruvil Shah, Hetavi Desai) · CodeEncoders India 2026, National Hackathon · Round 3: Finished product
 
-- **Live demo:** https://briefready-dusky-six.vercel.app/
-- **Demo video (74 s, with captions):** [watch on Google Drive](https://drive.google.com/file/d/1etQWtB1YB9foY4yHAlCGdvH2V0VVcEeg/view?usp=drive_link)
-- **Architecture and technical decisions:** [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)
-- **Progress against our Round 1 plan:** [docs/PROGRESS.md](docs/PROGRESS.md)
-- **User testing:** [docs/USER_TESTING.md](docs/USER_TESTING.md)
-- **Who did what:** [docs/CONTRIBUTIONS.md](docs/CONTRIBUTIONS.md)
+- **Live product:** https://briefready-dusky-six.vercel.app/ (no sign-up, no demo account needed)
+- **Architecture and implementation:** [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)
+- **Testing details:** [docs/TESTING.md](docs/TESTING.md)
+- **Round 3 improvements and changelog:** [docs/CHANGELOG.md](docs/CHANGELOG.md)
+- **Roadmap:** [docs/ROADMAP.md](docs/ROADMAP.md)
+- **User testing:** [docs/USER_TESTING.md](docs/USER_TESTING.md) · **Progress since Round 1:** [docs/PROGRESS.md](docs/PROGRESS.md) · **Who did what:** [docs/CONTRIBUTIONS.md](docs/CONTRIBUTIONS.md)
 
-### Round 2 requirements: where to find each one
+## The three improvements we committed to in Round 2
 
-| Requirement | Where |
+| # | Improvement | What it changes for the user | Where |
+|---|---|---|---|
+| 1 | **Client-Reply Round Trip v2** | A client reply can now *change* or *contradict* something already confirmed, and BriefReady catches it. Dates, amounts and pages are compared by our code. A deliberate change (“postpone… 28 January instead”) is applied and can be reversed; a contradiction without such words becomes a **Conflict**: both quotes side by side, the brief waits, and the first question asks which one stands. Each decision has a history, answered words are highlighted in the reply, and any reply can be undone. | `src/lib/thread.ts`, `src/lib/facts.ts`, `src/components/ReplyTab.tsx`, `ChoiceCard.tsx` · tests: `tests/thread.test.ts`, `e2e/round3.spec.ts` |
+| 2 | **Checklists for each project type + more business types** | BriefReady picks the project type (website, mobile app, online store, booking system) **from the client’s words** (the AI only breaks ties) and uses that type’s checklist: an app is asked about Android/iOS, login, admin panel and notifications; a store about products, payments and GST, shipping and returns; a booking system about slots, reminders and cancellations. The user can switch the type and everything recalculates without losing anything. Business-type questions grew from 3 to 8 kinds of business. | `src/lib/checklist.ts`, `src/lib/business.ts` · tests: `tests/project-types.test.ts`, `e2e/round3.spec.ts` |
+| 3 | **Privacy Shield** | Phone numbers, emails, UPI IDs, Aadhaar, PAN, GST numbers, PIN codes, addresses and names are found **in the browser** and replaced with placeholders such as `[PHONE 1]` before anything is sent. The AI only sees placeholders. The user’s screen shows the real details (marked 🔒), the quote check still works, and the user can see exactly what will be sent and un-hide anything that isn’t personal. | `src/lib/privacy.ts`, `src/lib/shield.ts`, `src/components/PrivacyPreview.tsx` · tests: `tests/privacy.test.ts`, `e2e/round3.spec.ts` (checks the network traffic) |
+
+## Try it in 3 minutes (no explanation needed)
+
+1. Open the live product, click **Saree store (with contact details)**. The **Privacy Shield** box lists the name, phone and email it will hide; click *See exactly what will be sent*.
+2. Click **Analyse request**. The project type is **Online store**, chosen from the client’s words “online store”, so the checklist asks about products, payments and GST, shipping and returns. Try switching the type with the dropdown.
+3. Click **New request → Clear**, then **Bakery website → Analyse request**. On the left, open **🧪 Try to fool the quote check** → **Made-up words** → **Check it**: the AI’s “Confirmed” is moved to Unclear because those words aren’t in the request.
+4. Open **3 · Questions**: the clash (“Budget is tight” vs “quickly”) comes first, then two questions *For food businesses*. **Copy … questions as a message**.
+5. Open **4 · Client reply** and click the sample reply **Answers the questions** → **Update the brief**. Then click **Changes the deadline** → **Update the brief**: the deadline change is shown with both quotes, and you can keep the old one. Click **Gives a different budget** → **Update the brief**: a **Conflict** appears, the brief waits, and Review shows ⚠ until you choose. **↶ Undo reply** puts everything back.
+
+## Screenshots
+
+![Review: real Gemini result for the bakery request](docs/screenshots/review.png)
+
+| Privacy Shield (before sending) | Project type: app checklist |
 |---|---|
-| Functional product | Live site above. Works with the AI on, and in rule-only mode without it |
-| Public repository | This repo, with full commit history and CI on every push |
-| Deployed link / demonstration | https://briefready-dusky-six.vercel.app/ and the 74-second demo video above |
-| Architecture and main technical decisions | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) |
-| APIs, AI models, datasets, libraries, templates, external services | [APIs, models, libraries and services used](#apis-models-libraries-and-services-used) below |
-| Evidence of user testing | [docs/USER_TESTING.md](docs/USER_TESTING.md): 3 real sessions, testers’ own feedback, [screenshots](docs/user-testing/), and what we changed |
-| Each team member’s contribution | [docs/CONTRIBUTIONS.md](docs/CONTRIBUTIONS.md) |
+| ![Privacy Shield preview](docs/screenshots/privacy.png) | ![Gym app request with the app checklist](docs/screenshots/project-type.png) |
 
-### Try it in 2 minutes
-
-1. Open the live site and click **Bakery website**, then **Analyse request**.
-2. On the left, click **🧪 Try to fool the quote check** → **Made-up words** → **Check it**. The AI’s “Confirmed” is moved to Unclear because those words aren’t in the request.
-3. Open **Questions**: the clash (“Budget is tight” vs “quickly”) comes first. Further down, two questions are marked *For food businesses*.
-4. Open **Client reply** and paste: *We want it live by 28 December. Budget is around ₹15,000. Pages: Home, Menu and Contact.* → **Update the brief**. *What changed* shows the decisions that moved to ✓ settled, and the **Brief** fills in.
-
-![Review screen: real Gemini result for the bakery request](docs/screenshots/review.png)
-
-| Quote check (Improvement ①) | Client reply (Improvement ③) |
-|---|---|
-| ![Try to fool the quote check](docs/screenshots/quote-check.png) | ![What changed after the client replied](docs/screenshots/client-reply.png) |
-
-| Brief | Questions | Phone |
+| Client reply: change, conflict, history, undo | Quote check you can test | Phone |
 |---|---|---|
-| ![Brief](docs/screenshots/brief.png) | ![Questions](docs/screenshots/questions.png) | ![Phone layout](docs/screenshots/mobile.png) |
+| ![Client reply round trip v2](docs/screenshots/client-reply.png) | ![Try to fool the quote check](docs/screenshots/quote-check.png) | ![Phone layout](docs/screenshots/mobile.png) |
 
-<sub>Screenshots show real Gemini output recorded from the live site on 10 Dec 2026 (`fixtures/live-gemini-bakery.json`), rendered by this app.</sub>
+<sub>The bakery screenshots show real Gemini output recorded from the live site (`fixtures/live-gemini-bakery.json`), replayed through the current code. The other screens are the app itself.</sub>
 
----
+## Complete feature list
 
-## How to use it
+**Analysing a request**
+- Paste one message (up to 5,000 characters) or load one of 6 samples (including Hinglish, an app and a store with contact details)
+- Privacy Shield: personal details hidden in the browser before sending; preview of exactly what is sent; un-hide anything that isn’t personal
+- Google Gemini suggests items with the client’s exact quotes (structured JSON output, validated with Zod)
+- Quote check: Confirmed only if the quote is found word for word; added numbers, dates or services and vague words inside the quote move an item to Unclear, with the reason shown
+- “How we checked this” panel with counts, and a **Try to fool the quote check** tester
+- Rule checks that work without the AI: English and Hinglish vague words, very short deadlines (“within 4 hours”), dates, amounts (₹, k, lakh, plain numbers after “budget”), page lists, app platforms
+- Clash check: tight budget together with a rush deadline or a long feature list
+- Project type (website, mobile app, online store, booking system) chosen from the client’s words, with a checklist for each type; the user can switch it
+- Business-type questions for 8 kinds of business (food, clinics/hospitals, shops/brands, coaching/education, real estate, salons, events/photography, local services), dropped once answered
+- Backup model when Gemini is busy, and rule-only mode with a clear notice when the AI is unavailable
 
-1. **Paste** one client request (or click a sample).
-2. **Analyse.** A few seconds later you get the review.
-3. **Review:** the original message is on the left with highlights, labelled items on the right. Click a phrase or an item to link them.
-4. **Fix anything:** change a label, edit or delete an item, or add your own. Your changes are tagged *added by you*.
-5. **Brief:** built only from Confirmed items. Everything else says *To be confirmed*. Edit any field, tick the checklist, copy it, download it as Markdown or print it.
-6. **Questions:** the top 5 questions, most important first (more on tap), each with grey example answers. Copy them as one message. For food businesses, clinics/hospitals and shops/brands, up to two extra questions fit that kind of business (asked for by all three of our testers).
-7. **Client reply ↺:** when the client answers, paste the reply. Answers are checked against the reply text, answered decisions turn ✓ settled, the brief fills in with *from client reply* tags, and a *What changed* box shows the difference.
+**Reviewing and editing**
+- Original request shown read-only with green (confirmed) and yellow (unclear) highlights; click or press Enter on a phrase to jump to its item; hidden details marked 🔒
+- Decision checklist for the project type: settled, unclear, missing or conflict; click a decision to jump to it
+- Items grouped into Confirmed / Unclear / Missing with filters; change a label, edit, delete or add your own item (tagged “added by you”)
 
-**See the quote check working:** under the request, *How we checked this* shows how many AI suggestions were verified or moved to Unclear. Click **🧪 Try to fool the quote check** to claim something the client never said and watch it get caught.
+**Brief and questions**
+- Brief built only from Confirmed items; everything else “To be confirmed”; conflicts shown until resolved
+- Editable fields (tagged), deliverables checklist, Copy, Download .md, Print / save as PDF
+- Ranked questions with grey example answers; reorder, edit, remove; copy as one ready-to-send message
 
-Drafts are saved only in your browser.
+**Client replies (Round Trip v2)**
+- Paste a reply (or try one of 3 sample replies); the same Privacy Shield and quote check run on it
+- Answers to open questions settle decisions; changes and conflicts on deadline, budget and pages are detected by our code
+- “What changed” after each reply, conflict cards with “Use this”, history by decision, highlighted answered words, undo any reply, duplicate replies refused
 
-## What’s built (Round 2)
-
-| | Feature | Status |
-|---|---|---|
-| F1 | Paste + original request shown beside the review, with click-to-highlight | ✅ |
-| F2 | Extraction of deliverables, features, dates, budget, responsibilities (only where stated) | ✅ |
-| F3 | Confirmed / Unclear / Missing labels with the client’s exact words | ✅ |
-| F4 | Vague-word flags, English and common Hinglish (“jaldi”, “sasta”, “simple sa”) | ✅ |
-| F5 | Editable brief + deliverables checklist, “To be confirmed” fields | ✅ |
-| F6 | Top 5 ranked questions (more on tap), example answers, copy as a message | ✅ |
-| F7 | Copy, Markdown download, print / save as PDF | ✅ |
-| F8 | Clash check (tight budget vs rush deadline or many features) | ✅ |
-| ① | **Quote Verification Guard**: nothing is Confirmed unless its quote is found in the request. Visible in the *How we checked this* panel, with a live “try to fool it” tester | ✅ |
-| ② | **Decision Coverage Map**: 12-point website checklist decides what’s Missing | ✅ |
-| ③ | **Client-Reply Round Trip** (simple version): paste the client’s answer, answers are quote-checked against the reply, brief updates, *What changed* view | ✅ ahead of plan (polish in Round 3) |
-| — | Rule-only fallback when the AI is unavailable | ✅ |
-| — | Deliverable rule: if the AI forgets “website”/“app”, our rule adds it | ✅ |
-| — | Very short deadlines (“within 4 hours”, “by tomorrow”) flagged and asked about | ✅ from user testing |
-| — | Business-type questions for food, clinics/hospitals and shops/brands | ✅ from user testing |
-| — | Wording adapts for app projects (“the app”, “screens”, “users”) | ✅ from user testing |
-
-## How it works (short version)
-
-```
-Request → clean + split sentences → rule checks (vague words, dates, money)
-        → AI step (Gemini suggests items + exact quotes as JSON, validated with Zod)
-        → Quote check ① (is every quote really in the request? does the item add facts?)
-        → Clash check → Checklist ② (which of 12 decisions are open?)
-        → Questions (templates, ranked) → Brief (template, Confirmed items only)
-```
-
-The AI only **suggests**. Our own code **checks** every suggestion and **writes** the brief and questions. Full details: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
+**Reliability and usability**
+- Step tabs (1 Review → 2 Brief → 3 Questions → 4 Client reply) with a “next step” hint under each
+- Drafts saved in the browser and restored after a refresh; a broken saved draft is detected and the app starts fresh
+- Clear messages for offline, slow network (45 s timeout), rate limit, server errors and unexpected answers; the text is never lost
+- Double clicks and Ctrl+Enter send one request; empty input can’t be sent; inline “Sure?” confirmations instead of browser pop-ups
+- Works on phones; keyboard-usable; labels use symbols and words, not only colour; respects reduced-motion settings
 
 ## Run it locally
 
-Requires Node.js 20 or newer.
+Requires **Node.js 20.9 or newer** and npm.
 
 ```bash
-npm install
-cp .env.example .env.local     # then paste your Gemini key into .env.local
-npm run dev                    # http://localhost:3000
+git clone https://github.com/dhruvilshah0303/briefready.git
+cd briefready
+npm ci
+cp .env.example .env.local      # optional: paste a Gemini key (https://aistudio.google.com/apikey) into .env.local
+npm run dev                     # open http://localhost:3000
 ```
 
-Without a key the app still works in **rule-only mode** (vague words, dates, amounts, checklist), and shows a “Limited analysis” notice.
+Without a key the app works fully in **rule-only mode** and says so on screen. With a key, the AI step runs too.
 
-```bash
-npm test        # 37 unit tests, including real Gemini output replayed through our checks for the engine and the reply round trip
-npm run eval    # runs the 4 samples + 3 real tester requests; fails if any Confirmed item lacks a verified quote
-npm run build   # production build
+| Command | What it does |
+|---|---|
+| `npm run dev` | Development server on http://localhost:3000 |
+| `npm run build` then `npm start` | Production build and server |
+| `npm test` | 100 unit tests (Vitest) |
+| `npm run eval` | Runs the 6 samples + 3 real tester requests; fails if any Confirmed item lacks a verified quote |
+| `npm run typecheck` | TypeScript check |
+| `npx playwright install chromium` then `npm run test:e2e` | 21 end-to-end tests of the main journeys in a real browser (needs `npm run build` first) |
+
+Environment variables (all optional, see `.env.example`): `GEMINI_API_KEY`, `GEMINI_MODEL` (default `gemini-3.5-flash-lite`), `GEMINI_FALLBACK_MODEL` (default `gemini-3.8-flash`), `GEMINI_TIMEOUT_MS` (default 12000), `GEMINI_TEMPERATURE`.
+
+Every push runs the type check, unit tests, evaluation, production build and end-to-end tests on GitHub Actions (see the CI badge).
+
+### Project structure
+
 ```
-
-All four checks (type check, tests, evaluation, build) run automatically on every push with GitHub Actions; see the CI badge at the top.
+src/app/page.tsx              the whole user interface (input screen and results)
+src/app/api/analyze|reply|health   server routes (validation, rate limit, AI call)
+src/components/               Review, Brief, Questions, Client reply tabs; Privacy preview; choice cards
+src/lib/ai.ts                 Gemini call, prompt, JSON schema, fallback
+src/lib/verify.ts             Quote Verification Guard
+src/lib/rules.ts, facts.ts    rule checks: vague words, dates, amounts, pages, platforms
+src/lib/checklist.ts          checklists per project type + project type detection
+src/lib/business.ts           business-type questions (8 kinds of business)
+src/lib/thread.ts             Round Trip v2: replay replies, changes, conflicts, history
+src/lib/privacy.ts, shield.ts Privacy Shield: find, mask, map back
+src/lib/analyze.ts, coverage.ts, questions.ts, brief.ts   the pipeline
+tests/ (unit) · e2e/ (browser) · scripts/eval.ts · fixtures/ (real requests, recorded AI output)
+```
 
 ## Deploy (Vercel)
 
-1. Import this GitHub repository at [vercel.com/new](https://vercel.com/new).
-2. In **Settings → Environment Variables**, add `GEMINI_API_KEY` (from [Google AI Studio](https://aistudio.google.com/apikey)).
-3. Deploy, then put the link at the top of this README.
+1. Import this GitHub repository at [vercel.com/new](https://vercel.com/new) (framework: Next.js, no settings to change).
+2. In **Settings → Environment Variables**, add `GEMINI_API_KEY`.
+3. Deploy. Every push to `main` deploys again.
 
 ## APIs, models, libraries and services used
 
 | Type | What | Used for |
 |---|---|---|
-| AI model | **Google Gemini API**, `gemini-3.5-flash-lite` (fallback `gemini-3.8-flash`), free tier | Suggesting items, labels and exact quotes (structured JSON output) |
+| AI model | **Google Gemini API**, `gemini-3.5-flash-lite` (backup `gemini-3.8-flash`), free tier | Suggesting items, labels and exact quotes (structured JSON output) |
 | Framework | Next.js 16 (React 19) + TypeScript | Website and API routes in one project |
 | Styling | Tailwind CSS 4 | Layout and design |
-| Validation | Zod 4 | Checking the AI’s JSON before we use it |
-| Testing | Vitest | Unit tests for the engine |
+| Validation | Zod 4 | Checking API input and the AI’s JSON |
+| Testing | Vitest, Playwright | Unit tests; end-to-end tests in a real browser |
 | Dev tool | tsx | Running the evaluation script |
-| Hosting | Vercel | Deployment |
-| Datasets | None external. `src/lib/samples.ts`: 4 sample requests **written by our team**. `fixtures/requests.json`: the 3 real requests typed by our user-testing participants (no personal details). `fixtures/live-gemini-bakery.json`: real Gemini output recorded from our live site. | Demo buttons, tests and the evaluation script |
+| Hosting / CI | Vercel, GitHub Actions | Deployment; checks on every push |
+| Datasets | None external. `src/lib/samples.ts`: 6 sample requests and 3 sample replies **written by our team** (names and numbers made up). `fixtures/requests.json`: the 3 real requests typed by our user-testing participants (no personal details). `fixtures/live-gemini-bakery.json`: real Gemini output recorded from our live site. | Demo buttons, tests and the evaluation script |
 | Templates | None. The project was set up by hand (no starter template or boilerplate). | — |
 
-Our own data (written by us): the vague-word list (`src/lib/rules.ts`), the 12-point website checklist (`src/lib/checklist.ts`), the business-type questions (`src/lib/business.ts`) and the service-name list (`src/lib/verify.ts`).
+Our own data (written by us): the vague-word list, the checklists for 4 project types, the business-type questions, the personal-detail patterns and the service-name list.
 
 ## Privacy, security and human oversight
 
-- **No accounts, no database.** The request is processed in memory and never stored or logged by BriefReady. Drafts stay in the user’s browser (`localStorage`); *New request* clears them.
-- **Gemini free tier:** Google may use submitted text to improve its products. The app says this on screen and asks users to remove names and phone numbers first.
-- **API key** stays on the server (environment variable) and never reaches the browser. `/api/health` only reports whether a key is set.
-- **Prompt injection:** the request is sent as clearly marked data; the output must match a strict schema; and the quote check rejects anything not really in the text (tested).
-- **Limits:** 5,000 characters per request; basic per-IP rate limit (20 per 10 minutes, per server instance).
-- **Human in charge:** everything is marked *Draft*, every label and field is editable, user changes are tagged, and the app never sends anything to the client.
-- **Accessibility:** labels use symbols and words (✓ ? ○), not just colour; keyboard-usable controls; works on phones.
+- **Privacy Shield:** personal details are replaced with placeholders in the browser before sending; the server and the AI never receive them (checked by an end-to-end test that reads the network traffic).
+- **No accounts, no database.** Requests are processed in memory and never stored or logged by BriefReady. Drafts stay in the user’s browser; *New request* clears them.
+- **Gemini free tier:** Google may use submitted text to improve its products. The app says this on screen.
+- **API key** stays on the server and never reaches the browser. `/api/health` only reports whether a key is set.
+- **Prompt injection:** the request is sent as clearly marked data, the output must match a strict schema, and the quote check rejects anything not really in the text (tested).
+- **Limits:** 5,000 characters per request; per-IP rate limit (20 per 10 minutes, per server instance).
+- **Human in charge:** everything is marked *Draft*; every label, field and choice is editable; user changes are tagged; nothing is ever sent to the client by the app.
 
 ## Known limitations
 
-- A found quote proves the words exist in the request, **not** that the label is right. That’s why the user can change everything.
-- The checklist is built for **website** projects. App projects get adapted wording and a warning; a separate app checklist comes later.
-- Business-type questions cover three kinds of business so far (food, clinics/hospitals, shops/brands).
-- On Gemini’s free tier the main model is sometimes busy. The app then uses the fallback model, and if both are busy it runs in rule-only mode and says so.
-- Hinglish support is limited to common vague words; full Hindi/Gujarati comes later.
-- The rate limit is per server instance (good enough for a demo, not a strict global limit).
+- A found quote proves the words exist, **not** that the label is right. That’s why the user can change everything.
+- Change and conflict detection compares deadlines, budgets and pages. Other topics (features, services…) are added, not compared.
+- Privacy Shield uses patterns: it finds names only after words like “Dr.”, “Mr.”, “my name is”, “this is”, or in a sign-off, and it does not hide business names. The preview lets the user check before sending.
+- The four checklists cover websites, mobile apps, online stores and booking systems; other project types use the website checklist with a notice.
+- Hinglish support covers common vague words; full Hindi/Gujarati comes later.
+- On Gemini’s free tier the main model is sometimes busy; the app then uses the backup model or rule-only mode and says so.
+- The rate limit is per server instance (fine for this scale, not a strict global limit).
 
 ## Disclosures
 
-- All code was written during the official build window.
-- **AI assistance:** we used an AI coding assistant (Claude, by Anthropic) to help write, test and review significant parts of the code and documentation, and to edit the demo video. We read, tested and are responsible for all of it, and can explain any part.
+- All code was written during the official event window.
+- **AI assistance:** we used an AI coding assistant (Claude, by Anthropic) to help write, test and review significant parts of the code and documentation. We read, tested and are responsible for all of it, and can explain any part.
 - The product itself uses the Google Gemini API, as listed above.

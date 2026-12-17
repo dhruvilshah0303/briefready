@@ -2,22 +2,31 @@
 // Decides, with plain code, which checklist decisions are settled, unclear
 // or missing. The AI is never asked "what's missing?".
 
-import { CHECKLIST, forNoun, projectNoun } from "./checklist";
-import type { DecisionState, Item } from "./types";
+import { checklistFor, decisionFor, forNoun, projectNoun } from "./checklist";
+import type { DecisionState, Item, ProjectType } from "./types";
 import type { VagueResult } from "./rules";
 import { makeId } from "./text";
 
-export function decisionStates(items: Item[]): DecisionState[] {
-  return CHECKLIST.map((d) => {
-    const mine = items.filter((i) => i.decision === d.id && i.label !== "missing");
+/** Items that count: not replaced by a later answer (Round Trip v2). */
+export const active = (i: Item) => !i.superseded;
+
+export function decisionStates(items: Item[], type: ProjectType = "website"): DecisionState[] {
+  return checklistFor(type).map((d) => {
+    const mine = items.filter(
+      (i) => active(i) && i.decision !== "deliverable" && decisionFor(i.decision, type) === d.id && i.label !== "missing",
+    );
     const confirmed = mine.filter((i) => i.label === "confirmed");
-    const open = mine.filter((i) => i.label === "unclear" && !i.tension);
+    // An AI item whose quote wasn't found in the text can't keep a decision open.
+    const open = mine.filter((i) => i.label === "unclear" && !i.tension && (i.verified || i.source === "user"));
     // A later answer (client reply or the user's own edit) settles a decision even if the
     // request was vague. From the request alone, “doctors’ names, beds availability, etc”
     // is only partly settled: the “etc” still needs an answer.
     const answeredLater = confirmed.some((i) => i.source === "reply" || i.source === "user" || i.edited);
-    const status =
-      confirmed.length && (answeredLater || open.length === 0)
+    // Two answers that disagree (request vs reply) and nobody has chosen yet (Round Trip v2).
+    const conflict = mine.some((i) => i.conflict && !i.resolved);
+    const status = conflict
+      ? "conflict"
+      : confirmed.length && (answeredLater || open.length === 0)
         ? "settled"
         : confirmed.length || open.length
           ? "unclear"
@@ -27,13 +36,14 @@ export function decisionStates(items: Item[]): DecisionState[] {
 }
 
 /** One Missing item for every checklist decision nothing in the request covers. */
-export function missingItems(items: Item[]): Item[] {
-  const states = decisionStates(items);
-  const noun = projectNoun(items);
+export function missingItems(items: Item[], type: ProjectType = "website"): Item[] {
+  const states = decisionStates(items, type);
+  const noun = projectNoun(items, type);
+  const defs = checklistFor(type);
   return states
     .filter((s) => s.status === "missing")
     .map((s) => {
-      const def = CHECKLIST.find((d) => d.id === s.id)!;
+      const def = defs.find((d) => d.id === s.id)!;
       return {
         id: `m-${s.id}`,
         decision: s.id,
@@ -56,7 +66,7 @@ export function tensionItem(items: Item[], vague: VagueResult[], request: string
   const cheap = vague.find((v) => v.kind === "cheap");
   if (!cheap) return null;
   const rush = vague.find((v) => v.kind === "rush");
-  const features = items.filter((i) => i.decision === "features" && i.label !== "missing");
+  const features = items.filter((i) => active(i) && i.decision === "features" && i.label !== "missing");
   if (!rush && features.length < 3) return null;
 
   const other = rush

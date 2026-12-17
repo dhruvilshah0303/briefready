@@ -3,11 +3,13 @@
 import { useEffect, useState } from "react";
 
 const STEPS = [
+  "Hiding personal details (Privacy Shield)",
   "Reading the request",
   "Spotting vague words and dates",
   "Asking the AI for suggestions",
   "Checking every quote",
-  "Building the checklist and questions",
+  "Picking the checklist for this project type",
+  "Writing the questions",
 ];
 
 /** Shows what BriefReady is doing while the analysis runs (usually 2–5 seconds). */

@@ -46,7 +46,7 @@ export function ChecksPanel({ analysis, items }: { analysis: Analysis; items: It
           📏 <b>{fromRules}</b> items came from our own rule checks (vague words, dates, amounts, clashes).
         </li>
         <li>
-          ○ <b>{fromChecklist}</b> missing decisions came from our 12-point checklist, not the AI.
+          ○ <b>{fromChecklist}</b> missing decisions came from our checklist for this project type, not the AI.
         </li>
       </ul>
       {downgraded.length > 0 && (

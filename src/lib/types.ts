@@ -24,8 +24,24 @@ export const DECISION_IDS = [
   "signoff",
   "done",
   "support",
+  // Project-type decisions (Round 3, Improvement 2): used by the app, store and booking checklists.
+  "platforms",
+  "accounts",
+  "admin",
+  "notifications",
+  "catalog",
+  "payments",
+  "shipping",
+  "returns",
+  "slots",
+  "reminders",
+  "cancellations",
 ] as const;
 export type DecisionId = (typeof DECISION_IDS)[number];
+
+/** The kinds of project BriefReady has a checklist for (Improvement 2). */
+export const PROJECT_TYPES = ["website", "app", "store", "booking"] as const;
+export type ProjectType = (typeof PROJECT_TYPES)[number];
 
 /** How much an open decision matters. Lower number = ask first. */
 export type Tier = 1 | 2 | 3 | 4 | 5;
@@ -49,9 +65,16 @@ export interface Item {
   edited?: boolean; // the user changed this item
   tension?: boolean; // created by the clash check
   downgraded?: boolean; // the AI said Confirmed, our checks moved it to Unclear (Improvement ①)
+  // ---- Round Trip v2 (Improvement 1, Round 3) ----
+  reply?: number; // 1-based number of the client reply this item came from
+  superseded?: boolean; // replaced by a later answer; kept for the history, not used in the brief
+  supersededBy?: string; // id of the item that replaced it
+  conflict?: string; // conflict group id: this item disagrees with another item on the same decision
+  resolved?: boolean; // the user chose which side of the conflict stands
+  change?: "changed" | "conflict" | "same"; // how this reply item relates to what was confirmed before
 }
 
-export type DecisionStatus = "settled" | "unclear" | "missing";
+export type DecisionStatus = "settled" | "unclear" | "missing" | "conflict";
 
 export interface DecisionState {
   id: DecisionId;
@@ -74,6 +97,8 @@ export interface BriefField {
   label: string;
   value: string | null; // null = "To be confirmed"
   sources: Source[];
+  conflict?: string[]; // two answers disagree and nobody has chosen yet (Round Trip v2)
+  reply?: number; // the latest client reply this value came from
 }
 
 export interface Brief {
@@ -94,6 +119,10 @@ export interface Analysis {
   mode: "ai" | "rules";
   model: string | null;
   request: string;
+  /** Chosen by our code from the client's words; the AI's guess is only a tie-breaker. */
+  projectType: ProjectType;
+  /** The client's words that decided the type (null = nothing matched, so “website” by default). */
+  projectTypeQuote: string | null;
   items: Item[];
   decisions: DecisionState[];
   questions: Question[];

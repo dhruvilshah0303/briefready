@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import type { Label, Source, Tier } from "@/lib/types";
 import { TIER_NAMES } from "@/lib/checklist";
 
@@ -47,10 +48,46 @@ const SOURCE_TEXT: Record<Source, string> = {
   user: "added by you",
 };
 
-export function SourceTag({ source }: { source: Source }) {
+export function SourceTag({ source, reply }: { source: Source; reply?: number }) {
   return (
     <span className={`text-[11px] ${source === "user" ? "font-bold text-orange" : source === "reply" ? "font-bold text-teal" : "text-muted"}`}>
-      {SOURCE_TEXT[source]}
+      {source === "reply" && reply ? `from client reply ${reply}` : SOURCE_TEXT[source]}
+    </span>
+  );
+}
+
+/** A button that asks “Sure?” inline instead of a browser pop-up (pop-ups can be blocked or missed). */
+export function ConfirmButton({
+  children,
+  question,
+  yes,
+  onConfirm,
+  skip,
+}: {
+  children: React.ReactNode;
+  question: string;
+  yes: string;
+  onConfirm: () => void;
+  skip?: boolean; // nothing to lose: act straight away
+}) {
+  const [asking, setAsking] = useState(false);
+  if (!asking)
+    return (
+      <Button onClick={() => (skip ? onConfirm() : setAsking(true))}>{children}</Button>
+    );
+  return (
+    <span className="inline-flex flex-wrap items-center gap-2 rounded-lg border border-orange bg-white px-2 py-1 text-sm" role="group">
+      <span className="font-semibold text-ink">{question}</span>
+      <Button
+        variant="primary"
+        onClick={() => {
+          setAsking(false);
+          onConfirm();
+        }}
+      >
+        {yes}
+      </Button>
+      <Button onClick={() => setAsking(false)}>Cancel</Button>
     </span>
   );
 }
