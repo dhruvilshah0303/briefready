@@ -123,4 +123,27 @@ describe("thread replay", () => {
     expect(t.events[0].find((e) => e.decision === "deadline")!.kind).toBe("answered");
     expect(recompute(a.request, t.items).decisions.find((d) => d.id === "deadline")!.status).toBe("settled");
   });
+
+  it("the clash question goes away once the client gives a budget, and a conflict question comes first", async () => {
+    const bakery = "We need a website quickly for our bakery. It should show our menu and let customers order cakes online. We also want it on Instagram somehow. Budget is tight.";
+    const a = await analyze(bakery, {
+      extractor: fake({
+        projectType: "website",
+        items: [
+          { decision: "features", title: "Menu and cake orders", label: "confirmed", quotes: ["show our menu and let customers order cakes online"], reason: "" },
+          { decision: "services", title: "Instagram", label: "unclear", quotes: ["on Instagram somehow"], reason: "" },
+        ],
+      }),
+    });
+    const q0 = recompute(a.request, a.items).questions[0];
+    expect(q0.id).toBe("q-tension");
+    expect(q0.text).toMatch(/features you asked for/);
+    expect(q0.text).not.toContain("somehow");
+    const r1 = await reply("Budget is around ₹15,000.", 1);
+    const t1 = mergeThread(a.items, [r1]);
+    expect(recompute(a.request, t1.items).questions.some((q) => q.id === "q-tension")).toBe(false);
+    const r2 = await reply("Budget is ₹25,000.", 2);
+    const t2 = mergeThread(a.items, [r1, r2]);
+    expect(recompute(a.request, t2.items).questions[0].text).toMatch(/Earlier you said .*₹15,000.*but later .*₹25,000/);
+  });
 });

@@ -90,7 +90,8 @@ export const BUSINESS_PACKS: BusinessPack[] = [
   {
     id: "education",
     label: "For coaching and education",
-    match: /\b(coaching|classes|tuition|tutor(ing|s)?|school|college|academy|institute|courses?|students?|batches)\b/i,
+    // “classes” alone is not enough: gyms and yoga studios have classes too.
+    match: /\b(coaching|tuition|tutor(ing|s)?|school|college|academy|institute|online courses?|students?|batches|coaching classes|tuition classes)\b/i,
     questions: [
       {
         id: "q-biz-edu-admissions",

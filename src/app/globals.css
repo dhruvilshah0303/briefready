@@ -3,13 +3,13 @@
 @theme {
   --color-ink: #1b2430;
   --color-ink-2: #38424f;
-  --color-muted: #6a7380;
+  --color-muted: #5f6774; /* 5.3:1 on the cream background */
   --color-line: #e3e0d8;
   --color-soft: #f6f3ec;
   --color-cream: #faf6ef;
   --color-teal: #0f4f4c;
   --color-teal-2: #e3efed;
-  --color-orange: #d9692e;
+  --color-orange: #b04f1c; /* darkened in Round 3: 5.3:1 with white text (WCAG AA) */
   --color-ok: #1d6b45;
   --color-ok-bg: #e1f1e7;
   --color-warn: #8a5a00;

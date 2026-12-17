@@ -4,25 +4,25 @@ We test BriefReady at four levels. Everything except the live checks runs automa
 
 | Level | What | How many | Command |
 |---|---|---|---|
-| Unit tests | The engine: quote check, rules, checklists, questions, brief, Privacy Shield, reply thread | **100** | `npm test` |
-| End-to-end tests | The main journeys in a real browser against a production build, with no AI key (rule-only mode) | **21** (20 desktop + 1 phone) | `npm run build && npm run test:e2e` |
+| Unit tests | The engine: quote check, rules, checklists, questions, brief, Privacy Shield, reply thread | **101** | `npm test` |
+| End-to-end tests | The main journeys in a real browser against a production build, with no AI key (rule-only mode), plus an automated accessibility check | **22** (21 desktop + 1 phone) | `npm run build && npm run test:e2e` |
 | Evaluation | 6 sample requests + 3 real requests from user testing; fails if any Confirmed item lacks a verified quote | 9 requests, result **0** | `npm run eval` |
 | Live checks | The deployed site with the real Gemini model | see below | by hand / browser |
 
 Real users: 3 user-testing sessions with small business owners, each followed by fixes. See [USER_TESTING.md](USER_TESTING.md).
 
-## Unit tests (100)
+## Unit tests (101)
 
 | File | Tests | What it covers |
 |---|---|---|
 | `tests/engine.test.ts` | 31 | Quote matching (whole words, pieces in order, “...”), added facts (“four” = “4”), vague words incl. Hinglish, very short deadlines, the clash check, rule-only mode, prompt injection, the brief never containing invented details, business questions, garbled AI quotes never shown to the client, one test per real user-testing request |
 | `tests/project-types.test.ts` | 25 | **Improvement 2**: project type detection for 8 real-style requests; the AI’s guess alone never decides; each type’s checklist; app and store questions; switching type keeps confirmed items; 8 business types; no false matches |
 | `tests/privacy.test.ts` | 28 | **Improvement 3**: 15 kinds of personal detail found; 7 normal project details left alone (amounts, dates, order numbers, business names, Instagram handles); nothing personal left in what is sent; same detail → same placeholder; un-hide; masked questions; the quote check works on masked text and maps back exactly; replies use the same table |
-| `tests/thread.test.ts` | 9 | **Improvement 1**: reading dates, amounts and pages; comparing by value; repeat → nothing changes; deliberate change → applied and reversible; conflict → brief waits and a question is asked; adding a page is a visible change; undo restores exactly; history order; answering an open question |
+| `tests/thread.test.ts` | 10 | **Improvement 1**: reading dates, amounts and pages; comparing by value; repeat → nothing changes; deliberate change → applied and reversible; conflict → brief waits and a question is asked; adding a page is a visible change; undo restores exactly; history order; answering an open question; the clash question disappears once a budget is given and a conflict question comes first |
 | `tests/reply.test.ts` | 5 | Replies are quote-checked against the reply text, not the request |
 | `tests/live-fixture.test.ts` | 2 | Real Gemini output recorded from the live site, replayed through the current code |
 
-## End-to-end tests (21)
+## End-to-end tests (22)
 
 Run in Chromium with Playwright against `next start`. No AI key, so they also prove the product works when the AI is unavailable.
 
@@ -35,6 +35,7 @@ Run in Chromium with Playwright against `next start`. No AI key, so they also pr
 | Round Trip v2 | A change (“postpone… instead”) is applied, a different budget becomes a conflict; the brief shows the conflict; the first question asks which one stands; choosing in Review fills the brief; “Use this instead” reverses the change; history; highlighted reply words; undo restores the brief; the same reply can’t be added twice |
 | Project types | An Android app request uses the app checklist and shows the client’s words; no website wording in questions; switching to Online store shows shipping; salon request gets salon questions |
 | Reliability | Empty and blank input can’t be sent (button and Ctrl+Enter); a double click sends one request; refresh keeps the draft, replies and conflicts; a server error (HTML 500) shows a clear message and keeps the text; offline shows a clear message; rate limit (429) shows the server’s message; a broken saved draft starts fresh; New request asks first; the API rejects empty (400), too long (413), malformed JSON (400) and unknown decisions (400) and accepts emoji-only text; unknown pages show a friendly 404 |
+| Accessibility | **axe-core** (WCAG 2.1 A + AA rules) on the input screen, Review, Brief, Questions and the reply view with a conflict: no serious or critical problems allowed |
 | Phone (Pixel 7 size) | Sample → analyse → all four tabs reachable; nothing wider than the screen |
 
 ## Evaluation (`npm run eval`, rule-only)
@@ -82,6 +83,15 @@ The “See exactly what will be sent” preview is there so the user can catch t
 | Rule-only check | “Pages: Home, Menu and Contact” was only “mentioned” without the AI, and “Menu” was also flagged as a feature | Page lists are read by our rules; a generic mention inside a confirmed fact is dropped |
 | Visual check | The history showed the clash item as a budget answer | The clash item is left out of the history |
 
-## Live checks on the deployed site
+## Live checks on the deployed site (17 Dec 2026, real Gemini)
 
-See the section added after deployment below.
+Run in a browser on https://briefready-dusky-six.vercel.app/ right after the Round 3 deployment (CI run #16 green).
+
+| Check | Result |
+|---|---|
+| Saree store sample (with name, phone, email) | AI mode; the request sent to the server contained `[NAME 1]`, `[PHONE 1]`, `[EMAIL 1]` and **none of the real details**; type **Online store** from “online store”; products, payments, shipping, deadline and budget settled. The first call after the deployment took 25 s (a cold start); later calls took 1–6 s |
+| Bakery sample + the 3 sample replies | Reply 1: deadline, budget and pages answered (2 → 5 of 12 settled). Reply 2 (“postpone… instead”): deadline **Changed**, 28 December → 15 February. Reply 3 (₹25,000): budget **Conflict**, brief showed both, Review showed ⚠1. Choosing a side filled the brief; undoing replies 3 and 2 restored the brief exactly; a refresh kept everything |
+| 5 more requests through the API | Gym app → **app** (“Android and iOS app”), 8/8 quotes verified; cloud kitchen → **app**, 1 AI item moved to Unclear by our check; salon booking → **booking system**; hospital → website with hospital questions; Hinglish coaching → coaching questions. **0 Confirmed items without a verified quote** in all of them |
+| Bad input on the live API | empty 400, 6,000 characters 413, malformed JSON 400, unknown decision 400, emoji-only 200 |
+
+**Found in these live checks and fixed the same day** (each now a test): gym members who “book classes” got coaching questions; the clash question quoted the vague word “somehow” as a feature and stayed after the client gave a budget; a conflict question didn’t come first; the booking payment question mentioned GST invoices. We also measured colour contrast and darkened two colours (see [RESPONSIBLE_DESIGN.md](RESPONSIBLE_DESIGN.md)).

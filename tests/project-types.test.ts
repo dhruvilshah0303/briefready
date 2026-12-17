@@ -109,6 +109,8 @@ describe("business-type questions (8 kinds)", () => {
 
   it("does not fire on loosely related words", () => {
     expect(businessPacks("Integrate a third party payment gateway.")).toEqual([]);
+    // found on the live site: gym members “book classes” is not a coaching business
+    expect(businessPacks("Members should log in with OTP, book classes and get reminders.").map((p) => p.id)).not.toContain("education");
     expect(businessPacks("I need a portfolio website for my architecture work.")).toEqual([]);
   });
 

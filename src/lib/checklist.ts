@@ -327,6 +327,7 @@ export const PROJECT_TYPE_DEFS: Record<ProjectType, ProjectTypeDef> = {
         title: "Payments",
         why: "Nothing says whether customers pay online when booking (full amount, advance or at the visit).",
         ask: "Should customers pay when they book (full amount or an advance), or pay at the visit?",
+        askUnclear: "You mentioned {q}. How much should customers pay when booking, and how (UPI, card)?",
         examples: ["Pay at the visit", "Small advance online", "Full payment online"],
       },
       accounts: {

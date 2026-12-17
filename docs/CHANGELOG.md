@@ -60,8 +60,19 @@ Round 3 was about finishing the product: delivering the three improvements we co
 - Decision chips are clickable and jump to their item; highlighted phrases work with the keyboard.
 - Loading steps show what is happening, including the Privacy Shield.
 
+## Accessibility
+
+- Darkened the orange accent and the grey text so all text meets WCAG AA contrast (at least 4.5:1).
+- An automated **axe-core** check runs on every main screen in CI.
+
+## Found in live checks after deployment, fixed the same day
+
+- Gym members who “book classes” got coaching questions → “classes” alone no longer means a coaching business.
+- The clash question quoted a vague word (“somehow”) as a feature, and stayed after the client gave a budget → it quotes only confirmed features and disappears once a budget is given; a conflict question now comes first.
+- The booking-system payment question mentioned GST invoices → its own wording.
+
 ## Testing added
 
-- Unit tests: 38 → **100** (new files for each improvement).
-- **21 end-to-end tests** in a real browser, now part of CI.
+- Unit tests: 38 → **101** (new files for each improvement).
+- **22 end-to-end tests** in a real browser (including an accessibility check), now part of CI.
 - Evaluation: 7 → **9** requests.

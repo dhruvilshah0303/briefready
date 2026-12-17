@@ -28,11 +28,16 @@ function quoteList(items: Item[]): string | null {
 export function buildQuestions(items: Item[], states: DecisionState[], request = "", type: ProjectType = "website"): Question[] {
   const qs: Question[] = [];
   const noun = projectNoun(items, type);
-  const tension = items.find((i) => i.tension && i.label === "unclear");
-  if (tension) {
+  const tension = items.find((i) => i.tension && i.label === "unclear" && !i.superseded);
+  // Once the client (or the user) has given a real budget later, the clash question has done its job.
+  const budgetAnsweredLater = items.some(
+    (i) => i.decision === "budget" && i.label === "confirmed" && !i.superseded && (i.source === "reply" || i.source === "user" || i.edited),
+  );
+  if (tension && !budgetAnsweredLater) {
+    // Quote a feature the client clearly asked for, never a vague word like “somehow”.
     const featureQuote = items
-      .filter((i) => i.decision === "features" && i.label !== "missing")
-      .flatMap((i) => i.quotes.map(clean))
+      .filter((i) => i.decision === "features" && i.label === "confirmed" && i.verified && !i.superseded)
+      .flatMap((i) => (i.spans.length ? i.spans.map((s) => s.text) : i.quotes).map(clean))
       .find((q) => q.length <= 45);
     const what = featureQuote ? `the features you asked for (like “${featureQuote}”)` : "all the features you asked for";
     qs.push({
@@ -92,6 +97,9 @@ export function buildQuestions(items: Item[], states: DecisionState[], request =
   const order = new Map(checklistFor(type).map((d, i) => [d.id, i]));
   const ranked = qs
     .sort((a, b) => {
+      // a conflict between two answers comes first, then the clash
+      const conflict = (q: Question) => states.find((s) => s.id === q.decision)?.status === "conflict" && q.id !== "q-tension";
+      if (conflict(a) !== conflict(b)) return conflict(a) ? -1 : 1;
       if (a.id === "q-tension") return -1;
       if (b.id === "q-tension") return 1;
       // within a tier, things the client mentioned vaguely come before things never mentioned

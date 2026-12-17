@@ -7,7 +7,7 @@ BriefReady works today for one freelancer and one client message at a time, with
 - Four project-type checklists and 8 kinds of business
 - Client-Reply Round Trip v2 (changes, conflicts, history, undo)
 - Privacy Shield in the browser
-- 100 unit tests, 21 end-to-end tests, evaluation on every push
+- 101 unit tests, 22 end-to-end tests, evaluation on every push
 
 ## Next 1–2 months: make it a daily tool for freelancers
 | Feature | Why | Effort |

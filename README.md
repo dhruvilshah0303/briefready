@@ -13,6 +13,7 @@ Our one rule: **quote it or ask it.** If a detail can’t be quoted from the cli
 - **Live product:** https://briefready-dusky-six.vercel.app/ (no sign-up, no demo account needed)
 - **Architecture and implementation:** [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)
 - **Testing details:** [docs/TESTING.md](docs/TESTING.md)
+- **Privacy, security, accessibility and responsible design:** [docs/RESPONSIBLE_DESIGN.md](docs/RESPONSIBLE_DESIGN.md)
 - **Round 3 improvements and changelog:** [docs/CHANGELOG.md](docs/CHANGELOG.md)
 - **Roadmap:** [docs/ROADMAP.md](docs/ROADMAP.md)
 - **User testing:** [docs/USER_TESTING.md](docs/USER_TESTING.md) · **Progress since Round 1:** [docs/PROGRESS.md](docs/PROGRESS.md) · **Who did what:** [docs/CONTRIBUTIONS.md](docs/CONTRIBUTIONS.md)
@@ -81,7 +82,7 @@ Our one rule: **quote it or ask it.** If a detail can’t be quoted from the cli
 - Drafts saved in the browser and restored after a refresh; a broken saved draft is detected and the app starts fresh
 - Clear messages for offline, slow network (45 s timeout), rate limit, server errors and unexpected answers; the text is never lost
 - Double clicks and Ctrl+Enter send one request; empty input can’t be sent; inline “Sure?” confirmations instead of browser pop-ups
-- Works on phones; keyboard-usable; labels use symbols and words, not only colour; respects reduced-motion settings
+- Works on phones; keyboard-usable; labels use symbols and words, not only colour; WCAG AA contrast, checked by axe on every push; respects reduced-motion settings
 
 ## Run it locally
 
@@ -101,10 +102,10 @@ Without a key the app works fully in **rule-only mode** and says so on screen. W
 |---|---|
 | `npm run dev` | Development server on http://localhost:3000 |
 | `npm run build` then `npm start` | Production build and server |
-| `npm test` | 100 unit tests (Vitest) |
+| `npm test` | 101 unit tests (Vitest) |
 | `npm run eval` | Runs the 6 samples + 3 real tester requests; fails if any Confirmed item lacks a verified quote |
 | `npm run typecheck` | TypeScript check |
-| `npx playwright install chromium` then `npm run test:e2e` | 21 end-to-end tests of the main journeys in a real browser (needs `npm run build` first) |
+| `npx playwright install chromium` then `npm run test:e2e` | 22 end-to-end tests of the main journeys in a real browser, including an axe accessibility check (needs `npm run build` first) |
 
 Environment variables (all optional, see `.env.example`): `GEMINI_API_KEY`, `GEMINI_MODEL` (default `gemini-3.5-flash-lite`), `GEMINI_FALLBACK_MODEL` (default `gemini-3.8-flash`), `GEMINI_TIMEOUT_MS` (default 12000), `GEMINI_TEMPERATURE`.
 
@@ -141,7 +142,7 @@ tests/ (unit) · e2e/ (browser) · scripts/eval.ts · fixtures/ (real requests, 
 | Framework | Next.js 16 (React 19) + TypeScript | Website and API routes in one project |
 | Styling | Tailwind CSS 4 | Layout and design |
 | Validation | Zod 4 | Checking API input and the AI’s JSON |
-| Testing | Vitest, Playwright | Unit tests; end-to-end tests in a real browser |
+| Testing | Vitest, Playwright, axe-core | Unit tests; end-to-end tests in a real browser; accessibility check |
 | Dev tool | tsx | Running the evaluation script |
 | Hosting / CI | Vercel, GitHub Actions | Deployment; checks on every push |
 | Datasets | None external. `src/lib/samples.ts`: 6 sample requests and 3 sample replies **written by our team** (names and numbers made up). `fixtures/requests.json`: the 3 real requests typed by our user-testing participants (no personal details). `fixtures/live-gemini-bakery.json`: real Gemini output recorded from our live site. | Demo buttons, tests and the evaluation script |
