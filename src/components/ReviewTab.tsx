@@ -28,6 +28,7 @@ function ItemCard({
     item.label === "confirmed" ? "border-l-ok" : item.label === "unclear" ? "border-l-warn" : "border-l-bad";
 
   return (
+    // biome-ignore lint/a11y/useKeyWithClickEvents: a mouse shortcut; keyboard users use the “Show in message” button below
     <li
       id={`item-${item.id}`}
       className={`cursor-pointer rounded-lg border border-line border-l-4 bg-white px-3 py-2 ${border} ${selected ? "ring-2 ring-orange" : ""}`}
@@ -74,8 +75,15 @@ function ItemCard({
       )}
       <p className="text-[13px] text-muted">{item.reason}</p>
 
+      {/* biome-ignore lint/a11y/useKeyWithClickEvents: only stops clicks on the controls from also selecting the item */}
+      {/* biome-ignore lint/a11y/noStaticElementInteractions: same reason */}
       <div className="mt-1 flex flex-wrap items-center gap-2" onClick={(e) => e.stopPropagation()}>
         <SourceTag source={item.edited ? "user" : item.source} reply={item.reply} />
+        {item.spans.length > 0 && (
+          <button type="button" className="text-xs font-semibold text-muted hover:text-ink hover:underline" onClick={onSelect} aria-pressed={selected}>
+            Show in message
+          </button>
+        )}
         <span className="flex-1" />
         <label className="sr-only" htmlFor={`lbl-${item.id}`}>Change label</label>
         <select
@@ -89,11 +97,11 @@ function ItemCard({
           <option value="missing">○ Missing</option>
         </select>
         {!editing && (
-          <button className="text-xs font-semibold text-teal hover:underline" onClick={() => { setDraft(item.title); setEditing(true); }}>
+          <button type="button" className="text-xs font-semibold text-teal hover:underline" onClick={() => { setDraft(item.title); setEditing(true); }}>
             Edit
           </button>
         )}
-        <button className="text-xs font-semibold text-muted hover:text-bad hover:underline" onClick={onDelete} title="Remove this item">
+        <button type="button" className="text-xs font-semibold text-muted hover:text-bad hover:underline" onClick={onDelete} title="Remove this item">
           Delete
         </button>
       </div>
@@ -234,7 +242,7 @@ export function ReviewTab({
       </p>
       <div className="mb-3 flex flex-wrap gap-2" role="group" aria-label="Filter items">
         {(["all", "confirmed", "unclear", "missing"] as Filter[]).map((f) => (
-          <button
+          <button type="button"
             key={f}
             onClick={() => setFilter(f)}
             aria-pressed={filter === f}
@@ -261,7 +269,7 @@ export function ReviewTab({
                 {g.title} ({list.length})
               </h3>
               {collapsed ? (
-                <button
+                <button type="button"
                   className="w-full rounded-lg border border-dashed border-bad/40 bg-white py-2 text-sm font-semibold text-bad hover:bg-bad-bg"
                   onClick={() => setShowMissing(true)}
                 >
@@ -278,7 +286,7 @@ export function ReviewTab({
       )}
       {old.length > 0 && (
         <section className="mb-4" aria-label="Earlier answers">
-          <button className="text-xs font-bold uppercase tracking-wider text-muted hover:text-ink" onClick={() => setShowOld(!showOld)} aria-expanded={showOld}>
+          <button type="button" className="text-xs font-bold uppercase tracking-wider text-muted hover:text-ink" onClick={() => setShowOld(!showOld)} aria-expanded={showOld}>
             {showOld ? "▾" : "▸"} Earlier answers, replaced or repeated later ({old.length})
           </button>
           {showOld && <ul className="mt-2 space-y-2 opacity-75">{old.map(card)}</ul>}

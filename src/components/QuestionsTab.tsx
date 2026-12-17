@@ -68,8 +68,8 @@ export function QuestionsTab({
                 {q.examples.length > 0 && <p className="mt-1 text-xs text-muted">e.g. {q.examples.join(" / ")}</p>}
               </div>
               <div className="no-print flex flex-col gap-0.5 text-xs">
-                <button aria-label="Move up" className="rounded px-1 hover:bg-soft" onClick={() => move(i, -1)}>↑</button>
-                <button aria-label="Move down" className="rounded px-1 hover:bg-soft" onClick={() => move(i, 1)}>↓</button>
+                <button type="button" aria-label="Move up" className="rounded px-1 hover:bg-soft" onClick={() => move(i, -1)}>↑</button>
+                <button type="button" aria-label="Move down" className="rounded px-1 hover:bg-soft" onClick={() => move(i, 1)}>↓</button>
               </div>
             </div>
             <div className="no-print mt-2 flex gap-2 pl-6">
@@ -80,7 +80,7 @@ export function QuestionsTab({
         ))}
       </ol>
       {extra > 0 && (
-        <button className="mt-2 w-full rounded-lg border border-dashed border-line py-1.5 text-sm font-semibold text-teal hover:bg-white" onClick={() => setShowMore(!showMore)}>
+        <button type="button" className="mt-2 w-full rounded-lg border border-dashed border-line py-1.5 text-sm font-semibold text-teal hover:bg-white" onClick={() => setShowMore(!showMore)}>
           {showMore ? "Show fewer" : `▾ Show ${extra} more (lower priority)`}
         </button>
       )}

@@ -30,7 +30,7 @@ export async function analyzeReply(
   // Round Trip v2: a reply may answer an open question OR change something already confirmed,
   // so every topic is kept. Comparing it with earlier answers happens in thread.ts.
   const keep = (d: Item["decision"]) => d !== "deliverable";
-  let items: Item[] = [];
+  const items: Item[] = [];
   let mode: ReplyAnalysis["mode"] = "rules";
   let model: string | null = null;
 
@@ -87,7 +87,14 @@ export async function analyzeReply(
   if (mode === "rules") {
     for (const def of ALL_DECISIONS) {
       if (!open.includes(def.id) || items.some((i) => i.decision === def.id)) continue;
-      const s = splitSentences(reply).find((x) => def.keywords.test(x.text));
+      // Skip sentences that are already (mostly) a confirmed answer: “Pages: Home, Menu and Contact” is about pages, not features.
+      const usedUp = (x: { start: number; end: number }) =>
+        items.some(
+          (i) =>
+            i.label === "confirmed" &&
+            i.spans.some((sp) => Math.min(sp.end, x.end) - Math.max(sp.start, x.start) >= 0.6 * (x.end - x.start)),
+        );
+      const s = splitSentences(reply).find((x) => def.keywords.test(x.text) && !usedUp(x));
       if (!s) continue;
       items.push({
         id: makeId("r"),

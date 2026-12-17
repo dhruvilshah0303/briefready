@@ -82,6 +82,7 @@ export function ReplyTab({
   const [text, setText] = useState("");
   const [localError, setLocalError] = useState<string | null>(null);
   // Clear the box once a reply has been added successfully.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: runs only when the number of replies changes
   useEffect(() => setText(""), [replies.length]);
 
   const last = events.length ? events[events.length - 1] : null;
@@ -205,7 +206,8 @@ export function ReplyTab({
                 <b>{title(d)}</b>
                 <ol className="mt-1 flex flex-wrap items-center gap-1 text-xs">
                   {decisionHistory(items, d, type).map((h, n) => (
-                    <li key={n} className="flex items-center gap-1">
+                    // biome-ignore lint/suspicious/noArrayIndexKey: a history never reorders, and two entries can share a source
+                    <li key={`${h.from}-${n}`} className="flex items-center gap-1">
                       {n > 0 && <span aria-hidden className="text-muted">→</span>}
                       <span
                         className={`rounded px-1.5 py-0.5 ${

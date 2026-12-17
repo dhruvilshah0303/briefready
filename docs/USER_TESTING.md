@@ -97,3 +97,7 @@ All 3 testers got a brief and a question list from their own real request, and e
 - *“The interface could be a little more straightforward”* (tester 2): on phones, the “How we checked this” panel now starts folded, so the results come first.
 
 - *More questions specific to my business* (all three testers): when a request mentions a food business, a clinic or hospital, or a shop or brand, BriefReady now adds up to two questions for that kind of business, marked with a small label. For example: “How should orders reach you: on the app itself, on WhatsApp, or through Swiggy/Zomato? And who handles delivery?”, “Should patients book appointments or register online, or only see information and call you?”, “Do your products come in sizes or colours, and should stock update automatically when something sells?” They are our own templates, not AI output, and disappear once the client has answered them.
+
+## Round 3 sessions
+
+The Round 3 features (Privacy Shield, Round Trip v2, project-type checklists, share link) are tested with the plan in [USER_TEST_GUIDE.md](USER_TEST_GUIDE.md): 2–3 new people, including at least one freelancer. Results are added here only after each session has happened.

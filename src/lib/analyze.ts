@@ -68,7 +68,7 @@ function ruleOnlyItems(request: string, type: ProjectType): Item[] {
   const d = deliverableItem(request);
   if (d) items.push(d);
   for (const def of checklistFor(type)) {
-    const re = new RegExp(def.keywords.source, def.keywords.flags.replace("g", "") + "g");
+    const re = new RegExp(def.keywords.source, `${def.keywords.flags.replace("g", "")}g`);
     for (const s of findMentions(request, def.keywords)) {
       re.lastIndex = 0;
       const m = re.exec(s.text);

@@ -143,8 +143,7 @@ export function findVague(text: string): VagueResult[] {
   }
   for (const { term, def } of VAGUE_INDEX) {
     const re = new RegExp(`(?<![\\p{L}\\p{N}])${escapeRe(term)}(?![\\p{L}\\p{N}])`, "giu");
-    let m: RegExpExecArray | null;
-    while ((m = re.exec(text))) {
+    for (const m of text.matchAll(re)) {
       const start = m.index;
       const end = start + m[0].length;
       if (taken.some(([s, e]) => start < e && end > s)) continue;
@@ -186,9 +185,8 @@ export interface Fact {
 export function findFacts(text: string): Fact[] {
   const facts: Fact[] = [];
   const add = (re: RegExp, decision: DecisionId, title: (s: string) => string) => {
-    const g = new RegExp(re.source, re.flags.includes("g") ? re.flags : re.flags + "g");
-    let m: RegExpExecArray | null;
-    while ((m = g.exec(text))) {
+    const g = new RegExp(re.source, re.flags.includes("g") ? re.flags : `${re.flags}g`);
+    for (const m of text.matchAll(g)) {
       const t = m[0].trimEnd();
       facts.push({ decision, start: m.index, end: m.index + t.length, text: t, title: title(t) });
     }
@@ -204,7 +202,7 @@ export function findFacts(text: string): Fact[] {
   }
   add(PAGECOUNT_RE, "pages", (s) => `Pages: ${s}`);
   // A list of pages: “Pages: Home, Menu and Contact”, “pages like Home, About, Contact”.
-  for (const m of text.matchAll(/\b(?:[Pp]ages?|[Ss]creens?|PAGES?)\s*(?:(?:are|like|include|including|needed|will be)\s*[:\-]?|[:\-])\s*((?:[A-Z][\w’'-]*(?:\s+[A-Za-z][\w’'-]*){0,2})(?:\s*,\s*(?:and\s+)?[A-Za-z][\w’'-]*(?:\s+[A-Za-z][\w’'-]*){0,2}){0,10}(?:\s*,?\s*(?:and|&)\s+[A-Za-z][\w’'-]*(?:\s+[A-Za-z][\w’'-]*){0,2})?)/g)) {
+  for (const m of text.matchAll(/\b(?:[Pp]ages?|[Ss]creens?|PAGES?)\s*(?:(?:are|like|include|including|needed|will be)\s*[:-]?|[:-])\s*((?:[A-Z][\w’'-]*(?:\s+[A-Za-z][\w’'-]*){0,2})(?:\s*,\s*(?:and\s+)?[A-Za-z][\w’'-]*(?:\s+[A-Za-z][\w’'-]*){0,2}){0,10}(?:\s*,?\s*(?:and|&)\s+[A-Za-z][\w’'-]*(?:\s+[A-Za-z][\w’'-]*){0,2})?)/g)) {
     const list = m[1].trim();
     if (!/,|\band\b|&/.test(list)) continue; // one word is not a list
     const start = m.index!;

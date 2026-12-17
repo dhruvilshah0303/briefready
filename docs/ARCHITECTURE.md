@@ -66,8 +66,9 @@ A conversation is stored as **the request items + a list of replies + the user�
 for each reply, for each item found in it (already quote-checked against the reply text):
   Unclear                                   → added as unclear
   topic has no earlier confirmed answer     → “answered”
-  topic is not deadline / budget / pages    → “added” (features, services… add up)
-  deadline / budget / pages: compare VALUES with the latest earlier answer (facts.ts)
+  inside a “we don't need X (any more)” sentence that drops an earlier item → absorbed by the removal (below)
+  topic is not deadline / budget / pages / platforms → “added” (features, services… add up)
+  deadline / budget / pages / platforms: compare VALUES with the latest earlier answer (facts.ts)
       same value (15 Jan = “15th Jan”, ₹20,000 = “20k”)       → “same”: nothing changes, kept in the history
       different + change words in that sentence
         (“instead”, “postpone”, “now”, “move”, “can go up to”…) → “changed”: the newer answer stands; the user can choose the old one
@@ -77,7 +78,9 @@ for each reply, for each item found in it (already quote-checked against the rep
       value can’t be read on one side                        → “added”
 ```
 
-Because the thread is replayed from scratch, **undo** is exact (drop a reply, replay), **choices** are just a map from a change/conflict to the item that stands, and the **history** of a decision is simply its items in order. Dates are compared as day-month, amounts as numbers (₹, k, lakh, Indian digit grouping, ±5%), pages as a set of page names or a count. The AI is never asked whether two answers agree.
+**Removals.** Before the items, each sentence of the reply is checked for words that drop something (“don’t need”, “no need for”, “no longer want”, “skip”, “remove”, “without”…). The dropped words are compared with every earlier confirmed feature, service or content item; if they cover more than half of what that item is about, the item is replaced by a new item “Not needed: …” that quotes the client (event “removed”). The user can keep the old item with one click. Dropping part of a combined item (“no cake orders” vs “menu and cake orders”) never removes the whole item.
+
+Because the thread is replayed from scratch, **undo** is exact (drop a reply, replay), **choices** are just a map from a change/conflict to the item that stands, and the **history** of a decision is simply its items in order. Dates are compared as day-month, amounts as numbers (₹, k, lakh, Indian digit grouping, ±5%), pages as a set of page names or a count, app platforms as a set (Android, iOS, web). The AI is never asked whether two answers agree.
 
 ### Improvement 2 · Checklists per project type (`src/lib/checklist.ts`, `src/lib/business.ts`)
 
@@ -120,8 +123,11 @@ Replies use the same table (so a phone number in the reply gets the same `[PHONE
 | `src/lib/thread.ts` | Round Trip v2: replay, changes, conflicts, choices, history. |
 | `src/lib/privacy.ts`, `src/lib/shield.ts` | Privacy Shield: find, mask, map back. |
 | `src/lib/net.ts` | Browser calls to the API with a timeout and a clear message for every failure. |
+| `src/lib/share.ts` | Share links: the brief is compressed (deflate) into the part of the link after “#”, which browsers never send to a server; validated with Zod when opened. |
+| `src/lib/draft.ts` | The saved draft in the browser: versioned and validated, so a broken draft never breaks the app. |
 | `src/app/api/*/route.ts` | Input validation (Zod), size limit, rate limit, error handling. Never log the text. |
 | `src/app/page.tsx`, `src/components/*` | The UI: input screen with Privacy preview, results with project type, four step tabs. |
+| `src/app/share/page.tsx` | The read-only shared brief. |
 
 ## Main technical decisions
 
@@ -141,4 +147,6 @@ Replies use the same table (so a phone number in the reply gets the same `[PHONE
 - **Timeouts and fallbacks:** 12 s per AI call; a busy model (HTTP 429/503) goes straight to the backup model; other errors get one retry; then rule-only mode. The browser gives up after 45 s with a clear message, and the text is kept.
 - **Input handling:** empty, too long (413), malformed JSON (400), unknown decision ids (400), emoji-only text (works). Double clicks and repeated replies are blocked.
 - **Saved drafts:** versioned; a broken or old draft is detected and the app starts fresh with a notice.
-- **Tests:** 104 unit tests, 22 end-to-end tests in a real browser (including an axe accessibility check), and an evaluation script, all run on every push (details in [TESTING.md](TESTING.md)).
+- **Cold starts:** the page sends a cheap GET to the analysis routes when it opens, so the first real request is less likely to wait for a serverless cold start.
+- **Code checks:** a type check and a linter (Biome, including accessibility rules) must pass on every push.
+- **Tests:** 142 unit tests (94% of the lines in `src/lib`, including the Gemini call and the browser’s network calls with a fake network), 24 end-to-end tests in a real browser (including an axe accessibility check), and an evaluation script, all run on every push (details in [TESTING.md](TESTING.md)).

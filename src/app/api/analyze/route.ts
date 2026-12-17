@@ -13,7 +13,7 @@ const Body = z.object({ text: z.string() });
 // Note: on serverless hosting each instance keeps its own counter, so this is
 // a basic guard against abuse, not a strict global limit.
 const WINDOW_MS = 10 * 60 * 1000;
-const LIMIT = 20;
+const LIMIT = Number(process.env.RATE_LIMIT_PER_10_MIN) || 20; // raised only for the end-to-end tests
 const hits = new Map<string, { count: number; reset: number }>();
 
 function rateLimited(ip: string): boolean {
@@ -25,6 +25,11 @@ function rateLimited(ip: string): boolean {
   }
   entry.count++;
   return entry.count > LIMIT;
+}
+
+/** Warm-up: the page calls this when it opens, so the first real request doesn't wait for a cold start. */
+export function GET() {
+  return NextResponse.json({ ok: true });
 }
 
 export async function POST(req: Request) {

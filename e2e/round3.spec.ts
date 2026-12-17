@@ -93,6 +93,26 @@ test.describe("Improvement 1 · Client-Reply Round Trip v2", () => {
     await expect(page.getByRole("row", { name: /Deadline/ })).toContainText("15 January");
   });
 
+  test("a reply that drops something replaces it with “Not needed”, and the user can keep it", async ({ page }) => {
+    await fresh(page);
+    await analyse(page, REQUEST);
+    // something agreed on a call, added by the user
+    await page.getByRole("button", { name: "+ Add your own item" }).click();
+    await page.getByLabel("What was agreed").fill("Home delivery");
+    await page.getByRole("button", { name: "Add", exact: true }).click();
+    await sendReply(page, "We don't need home delivery any more, only pickup.");
+    const removed = page.getByRole("region", { name: "What changed" }).getByRole("group", { name: "Features: removed" });
+    await expect(removed).toBeVisible();
+    await page.getByRole("tab", { name: /Brief/ }).click();
+    await expect(page.getByRole("row", { name: /Features/ })).toContainText("Not needed: Home delivery");
+    // keep it after all
+    await page.getByRole("tab", { name: /Client reply/ }).click();
+    await removed.getByRole("button", { name: "Use this instead" }).click();
+    await page.getByRole("tab", { name: /Brief/ }).click();
+    await expect(page.getByRole("row", { name: /Features/ })).not.toContainText("Not needed");
+    await expect(page.getByRole("row", { name: /Features/ })).toContainText("Home delivery");
+  });
+
   test("the same reply can't be added twice", async ({ page }) => {
     await fresh(page);
     await analyse(page, REQUEST);

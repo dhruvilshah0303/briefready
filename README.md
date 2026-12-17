@@ -16,15 +16,15 @@ Our one rule: **quote it or ask it.** If a detail can’t be quoted from the cli
 - **Privacy, security, accessibility and responsible design:** [docs/RESPONSIBLE_DESIGN.md](docs/RESPONSIBLE_DESIGN.md)
 - **Round 3 improvements and changelog:** [docs/CHANGELOG.md](docs/CHANGELOG.md)
 - **Roadmap:** [docs/ROADMAP.md](docs/ROADMAP.md)
-- **User testing:** [docs/USER_TESTING.md](docs/USER_TESTING.md) · **Progress since Round 1:** [docs/PROGRESS.md](docs/PROGRESS.md) · **Who did what:** [docs/CONTRIBUTIONS.md](docs/CONTRIBUTIONS.md)
+- **User testing:** [docs/USER_TESTING.md](docs/USER_TESTING.md) (Round 3 session plan: [docs/USER_TEST_GUIDE.md](docs/USER_TEST_GUIDE.md)) · **Progress since Round 1:** [docs/PROGRESS.md](docs/PROGRESS.md) · **Who did what:** [docs/CONTRIBUTIONS.md](docs/CONTRIBUTIONS.md)
 
 ## The three improvements we committed to in Round 2
 
 | # | Improvement | What it changes for the user | Where |
 |---|---|---|---|
-| 1 | **Client-Reply Round Trip v2** | A client reply can now *change* or *contradict* something already confirmed, and BriefReady catches it. Dates, amounts and pages are compared by our code. A deliberate change (“postpone… 15 February instead”) is applied and can be reversed; a contradiction without such words becomes a **Conflict**: both quotes side by side, the brief waits, and the first question asks which one stands. Each decision has a history, answered words are highlighted in the reply, and any reply can be undone. | `src/lib/thread.ts`, `src/lib/facts.ts`, `src/components/ReplyTab.tsx`, `ChoiceCard.tsx` · tests: `tests/thread.test.ts`, `e2e/round3.spec.ts` |
+| 1 | **Client-Reply Round Trip v2** | A client reply can now *change* or *contradict* something already confirmed, and BriefReady catches it. Dates, amounts, pages and app platforms are compared by our code. A deliberate change (“postpone… 15 February instead”) is applied and can be reversed; a contradiction without such words becomes a **Conflict**: both quotes side by side, the brief waits, and the first question asks which one stands. A reply that drops something (“we don’t need home delivery any more”) replaces it with “Not needed: Home delivery”, quoting the client, and the user can keep the old one. Each decision has a history, answered words are highlighted in the reply, and any reply can be undone. | `src/lib/thread.ts`, `src/lib/facts.ts`, `src/components/ReplyTab.tsx`, `ChoiceCard.tsx` · tests: `tests/thread.test.ts`, `e2e/round3.spec.ts` |
 | 2 | **Checklists for each project type + more business types** | BriefReady picks the project type (website, mobile app, online store, booking system) **from the client’s words** (the AI only breaks ties) and uses that type’s checklist: an app is asked about Android/iOS, login, admin panel and notifications; a store about products, payments and GST, shipping and returns; a booking system about slots, reminders and cancellations. The user can switch the type and everything recalculates without losing anything. Business-type questions grew from 3 to 8 kinds of business. | `src/lib/checklist.ts`, `src/lib/business.ts` · tests: `tests/project-types.test.ts`, `e2e/round3.spec.ts` |
-| 3 | **Privacy Shield** | Phone numbers, emails, UPI IDs, Aadhaar, PAN, GST numbers, PIN codes, addresses and names are found **in the browser** and replaced with placeholders such as `[PHONE 1]` before anything is sent. The AI only sees placeholders. The user’s screen shows the real details (marked 🔒), the quote check still works, and the user can see exactly what will be sent and un-hide anything that isn’t personal. | `src/lib/privacy.ts`, `src/lib/shield.ts`, `src/components/PrivacyPreview.tsx` · tests: `tests/privacy.test.ts`, `e2e/round3.spec.ts` (checks the network traffic) |
+| 3 | **Privacy Shield** | Phone numbers, emails, UPI IDs, Aadhaar, PAN, GST numbers, PIN codes, addresses and names (after an intro word, a title, a relation like “my nephew”, before an action like “will approve”, or in a sign-off) are found **in the browser** and replaced with placeholders such as `[PHONE 1]` before anything is sent. The AI only sees placeholders. The user’s screen shows the real details (marked 🔒), the quote check still works, and the user can see exactly what will be sent and un-hide anything that isn’t personal. | `src/lib/privacy.ts`, `src/lib/shield.ts`, `src/components/PrivacyPreview.tsx` · tests: `tests/privacy.test.ts`, `e2e/round3.spec.ts` (checks the network traffic) |
 
 ## Try it in 3 minutes (no explanation needed)
 
@@ -45,6 +45,10 @@ Our one rule: **quote it or ask it.** If a detail can’t be quoted from the cli
 | Client reply: change, conflict, history, undo | Quote check you can test | Phone |
 |---|---|---|
 | ![Client reply round trip v2](docs/screenshots/client-reply.png) | ![Try to fool the quote check](docs/screenshots/quote-check.png) | ![Phone layout](docs/screenshots/mobile.png) |
+
+| Share link: a read-only brief, stored nowhere |
+|---|
+| ![Shared brief](docs/screenshots/share.png) |
 
 <sub>The bakery screenshots show real Gemini output recorded from the live site (`fixtures/live-gemini-bakery.json`), replayed through the current code. The other screens are the app itself.</sub>
 
@@ -70,19 +74,23 @@ Our one rule: **quote it or ask it.** If a detail can’t be quoted from the cli
 **Brief and questions**
 - Brief built only from Confirmed items; everything else “To be confirmed”; conflicts shown until resolved
 - Editable fields (tagged), deliverables checklist, Copy, Download .md, Print / save as PDF
+- **Share link:** a read-only copy of the brief and its open questions. The brief travels inside the link (after “#”), so nothing is stored on a server
 - Ranked questions with grey example answers; reorder, edit, remove; copy as one ready-to-send message
 
 **Client replies (Round Trip v2)**
 - Paste a reply (or try one of 3 sample replies); the same Privacy Shield and quote check run on it
-- Answers to open questions settle decisions; changes and conflicts on deadline, budget and pages are detected by our code
+- Answers to open questions settle decisions; changes and conflicts on deadline, budget, pages and app platforms are detected by our code
+- A reply that drops an agreed item turns it into “Not needed: …” (shown as **Removed**, reversible)
 - “What changed” after each reply, conflict cards with “Use this”, history by decision, highlighted answered words, undo any reply, duplicate replies refused
 
 **Reliability and usability**
 - Step tabs (1 Review → 2 Brief → 3 Questions → 4 Client reply) with a “next step” hint under each
 - Drafts saved in the browser and restored after a refresh; a broken saved draft is detected and the app starts fresh
 - Clear messages for offline, slow network (45 s timeout), rate limit, server errors and unexpected answers; the text is never lost
+- Honest notices when a request has no words, or is mostly in Gujarati or Hindi script
+- The page wakes the analysis routes up when it opens, to cut serverless cold starts
 - Double clicks and Ctrl+Enter send one request; empty input can’t be sent; inline “Sure?” confirmations instead of browser pop-ups
-- Works on phones; keyboard-usable; labels use symbols and words, not only colour; WCAG AA contrast, checked by axe on every push; respects reduced-motion settings
+- Works on phones; keyboard-usable (every highlight and item has a keyboard way in, including “Show in message”); labels use symbols and words, not only colour; WCAG AA contrast, checked by axe on every push; respects reduced-motion settings
 
 ## Run it locally
 
@@ -102,21 +110,22 @@ Without a key the app works fully in **rule-only mode** and says so on screen. W
 |---|---|
 | `npm run dev` | Development server on http://localhost:3000 |
 | `npm run build` then `npm start` | Production build and server |
-| `npm test` | 104 unit tests (Vitest) |
+| `npm test` | 142 unit tests (Vitest); `npm run test:coverage` adds a coverage report (94% of lines in `src/lib`) |
+| `npm run lint` | Biome linter, including its accessibility rules (must report nothing) |
 | `npm run eval` | Runs the 6 samples + 3 real tester requests; fails if any Confirmed item lacks a verified quote |
 | `npm run typecheck` | TypeScript check |
-| `npx playwright install chromium` then `npm run test:e2e` | 22 end-to-end tests of the main journeys in a real browser, including an axe accessibility check (needs `npm run build` first) |
+| `npx playwright install chromium` then `npm run test:e2e` | 24 end-to-end tests of the main journeys in a real browser, including an axe accessibility check (needs `npm run build` first) |
 
 Environment variables (all optional, see `.env.example`): `GEMINI_API_KEY`, `GEMINI_MODEL` (default `gemini-3.5-flash-lite`), `GEMINI_FALLBACK_MODEL` (default `gemini-3.8-flash`), `GEMINI_TIMEOUT_MS` (default 12000), `GEMINI_TEMPERATURE`.
 
-Every push runs the type check, unit tests, evaluation, production build and end-to-end tests on GitHub Actions (see the CI badge).
+Every push runs the type check, linter, unit tests with coverage, evaluation, production build and end-to-end tests on GitHub Actions (see the CI badge).
 
 ### Project structure
 
 ```
-src/app/page.tsx              the whole user interface (input screen and results)
+src/app/page.tsx              the main screen (input and results); src/app/share/ the read-only shared brief
 src/app/api/analyze|reply|health   server routes (validation, rate limit, AI call)
-src/components/               Review, Brief, Questions, Client reply tabs; Privacy preview; choice cards
+src/components/               Review, Brief, Questions, Client reply tabs; Privacy preview; choice cards; page parts
 src/lib/ai.ts                 Gemini call, prompt, JSON schema, fallback
 src/lib/verify.ts             Quote Verification Guard
 src/lib/rules.ts, facts.ts    rule checks: vague words, dates, amounts, pages, platforms
@@ -124,6 +133,7 @@ src/lib/checklist.ts          checklists per project type + project type detecti
 src/lib/business.ts           business-type questions (8 kinds of business)
 src/lib/thread.ts             Round Trip v2: replay replies, changes, conflicts, history
 src/lib/privacy.ts, shield.ts Privacy Shield: find, mask, map back
+src/lib/share.ts, draft.ts    share links (compressed, inside the URL fragment); the saved draft
 src/lib/analyze.ts, coverage.ts, questions.ts, brief.ts   the pipeline
 tests/ (unit) · e2e/ (browser) · scripts/eval.ts · fixtures/ (real requests, recorded AI output)
 ```
@@ -142,7 +152,7 @@ tests/ (unit) · e2e/ (browser) · scripts/eval.ts · fixtures/ (real requests, 
 | Framework | Next.js 16 (React 19) + TypeScript | Website and API routes in one project |
 | Styling | Tailwind CSS 4 | Layout and design |
 | Validation | Zod 4 | Checking API input and the AI’s JSON |
-| Testing | Vitest, Playwright, axe-core | Unit tests; end-to-end tests in a real browser; accessibility check |
+| Testing and linting | Vitest (+ V8 coverage), Playwright, axe-core, Biome | Unit tests; end-to-end tests in a real browser; accessibility check; linter |
 | Dev tool | tsx | Running the evaluation script |
 | Hosting / CI | Vercel, GitHub Actions | Deployment; checks on every push |
 | Datasets | None external. `src/lib/samples.ts`: 6 sample requests and 3 sample replies **written by our team** (names and numbers made up). `fixtures/requests.json`: the 3 real requests typed by our user-testing participants (no personal details). `fixtures/live-gemini-bakery.json`: real Gemini output recorded from our live site. | Demo buttons, tests and the evaluation script |
@@ -157,18 +167,23 @@ Our own data (written by us): the vague-word list, the checklists for 4 project 
 - **Gemini free tier:** Google may use submitted text to improve its products. The app says this on screen.
 - **API key** stays on the server and never reaches the browser. `/api/health` only reports whether a key is set.
 - **Prompt injection:** the request is sent as clearly marked data, the output must match a strict schema, and the quote check rejects anything not really in the text (tested).
+- **Share links:** the brief is inside the link after “#”, which browsers never send to a server; the shared page says anyone with the link can read it.
 - **Limits:** 5,000 characters per request; per-IP rate limit (20 per 10 minutes, per server instance).
 - **Human in charge:** everything is marked *Draft*; every label, field and choice is editable; user changes are tagged; nothing is ever sent to the client by the app.
 
 ## Known limitations
 
 - A found quote proves the words exist, **not** that the label is right. That’s why the user can change everything.
-- Change and conflict detection compares deadlines, budgets and pages. Other topics (features, services…) are added, not compared.
-- Privacy Shield uses patterns: it finds names only after words like “Dr.”, “Mr.”, “my name is”, “this is”, or in a sign-off, and it does not hide business names. The preview lets the user check before sending.
+- Change and conflict detection compares deadlines, budgets, pages and app platforms. For other topics (features, services…), a reply can add items or drop one (“we don’t need X any more”), but two different descriptions of the same feature are not compared.
+- Privacy Shield uses patterns: it finds names after a title or an intro word, after a relation (“my nephew Rohan”), before an action (“Rahul will approve”) or in a sign-off, but not a name standing alone (“Rahul and I discussed it”) or in lower case, and it does not hide business names. The preview lets the user check before sending.
 - The four checklists cover websites, mobile apps, online stores and booking systems; other project types use the website checklist with a notice.
-- Hinglish support covers common vague words; full Hindi/Gujarati comes later.
+- Hinglish support covers common vague words; requests in Hindi or Gujarati script get a notice that our own checks read English letters only (the AI can still read them).
 - On Gemini’s free tier the main model is sometimes busy; the app then uses the backup model or rule-only mode and says so.
 - The rate limit is per server instance (fine for this scale, not a strict global limit).
+
+## Licence
+
+MIT, see [LICENSE](LICENSE).
 
 ## Disclosures
 

@@ -7,14 +7,16 @@ BriefReady works today for one freelancer and one client message at a time, with
 - Four project-type checklists and 8 kinds of business
 - Client-Reply Round Trip v2 (changes, conflicts, history, undo)
 - Privacy Shield in the browser
-- 104 unit tests, 22 end-to-end tests, evaluation on every push
+- Replies that drop something (“Not needed: …”) and app platforms compared by value
+- Read-only share links (the brief lives inside the link; no server storage)
+- 142 unit tests (94% line coverage of the engine), 24 end-to-end tests, linter and evaluation on every push
 
 ## Next 1–2 months: make it a daily tool for freelancers
 | Feature | Why | Effort |
 |---|---|---|
 | **Client answer link** | The client answers the questions in a simple form instead of a WhatsApp reply; answers flow straight into the brief (still quote-checked) | Medium: needs storage (e.g. Postgres or a key-value store) and expiring links |
 | **Saved projects** (optional sign-in) | Freelancers juggle several clients; today a draft lives in one browser | Medium |
-| **Compare more topics in replies** | Today deadline, budget and pages are compared by value; add services (“no Instagram after all”), platforms and product counts, including “not / no longer” | Small |
+| **Compare more topics in replies** | Deadline, budget, pages and platforms are compared by value, and dropped items are caught; next: product counts, and two different descriptions of the same feature | Small |
 | **Quote and timeline helper** | Once the brief is settled, suggest a rough price/time range from the freelancer’s own past projects (never from the AI alone) | Medium |
 | **More languages** | Hindi and Gujarati in Devanagari/Gujarati script, not only Hinglish | Medium: rules + tests per language |
 

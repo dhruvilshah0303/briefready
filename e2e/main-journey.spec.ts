@@ -64,3 +64,29 @@ test("the user can edit, relabel and add items, and the checklist follows", asyn
   await expect(page.getByText("added by you").first()).toBeVisible();
   await expect(page.getByRole("button", { name: /Budget: settled/ })).toBeVisible();
 });
+
+test("share link: a read-only copy of the brief, carried inside the link", async ({ page, context }) => {
+  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  await fresh(page);
+  await analyse(page, "We need a website for our bakery before 15 January. Budget is ₹20,000. Pages: Home, Menu and Contact.");
+  await page.getByRole("tab", { name: /Brief/ }).click();
+  await page.getByRole("button", { name: "Copy a share link" }).click();
+  const link = await page.evaluate(() => navigator.clipboard.readText());
+  expect(link).toMatch(/\/share#[A-Za-z0-9_-]+$/);
+
+  const seen: string[] = [];
+  page.on("request", (r) => seen.push(r.url()));
+  await page.goto(link);
+  await expect(page.getByText("Shared project brief · read-only")).toBeVisible();
+  await expect(page.getByRole("row", { name: /Deadline/ })).toContainText("15 January");
+  await expect(page.getByRole("row", { name: /Done when/ })).toContainText("To be confirmed");
+  await expect(page.getByRole("region", { name: "Open questions" })).toBeVisible();
+  // the brief is after “#”, which the browser never sends to a server
+  const hash = link.split("#")[1];
+  expect(seen.some((u) => u.includes(hash))).toBe(false);
+
+  // a link cut short says so instead of showing a broken page
+  await page.goto(link.slice(0, -10));
+  await page.reload();
+  await expect(page.getByText("This link doesn’t hold a brief")).toBeVisible();
+});

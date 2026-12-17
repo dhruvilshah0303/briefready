@@ -22,8 +22,7 @@ export function cleanRequest(raw: string): string {
 export function splitSentences(text: string): Sentence[] {
   const out: Sentence[] = [];
   const re = /[^.!?\n]+[.!?]*|\n+/g;
-  let m: RegExpExecArray | null;
-  while ((m = re.exec(text))) {
+  for (const m of text.matchAll(re)) {
     const raw = m[0];
     if (!raw.trim()) continue;
     const lead = raw.length - raw.trimStart().length;
@@ -44,7 +43,7 @@ export function sentenceIndexAt(sentences: Sentence[], pos: number): number {
 }
 
 /** Characters we ignore when matching quotes. */
-const IGNORE = /[.,!?;:"'()\[\]{}…*_~`]/;
+const IGNORE = /[.,!?;:"'()[\]{}…*_~`]/;
 
 const MAP: Record<string, string> = {
   "‘": "'",

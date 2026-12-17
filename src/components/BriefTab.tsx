@@ -18,6 +18,7 @@ export function BriefTab({
   onChecks,
   onCopy,
   onDownload,
+  onShare,
 }: {
   brief: Brief;
   overrides: Record<string, string>;
@@ -26,6 +27,7 @@ export function BriefTab({
   onChecks: (c: CheckItem[]) => void;
   onCopy: () => void;
   onDownload: () => void;
+  onShare: () => void;
 }) {
   const [editing, setEditing] = useState<string | null>(null);
   const [draft, setDraft] = useState("");
@@ -73,7 +75,7 @@ export function BriefTab({
                         )}
                         {value && <SourceTag source={isUser ? "user" : f.reply ? "reply" : (f.sources[0] ?? "request")} reply={isUser ? undefined : f.reply} />}
                         <span className="flex-1" />
-                        <button
+                        <button type="button"
                           className="no-print text-xs font-semibold text-teal hover:underline"
                           onClick={() => {
                             setDraft(value ?? "");
@@ -83,7 +85,7 @@ export function BriefTab({
                           Edit
                         </button>
                         {isUser && (
-                          <button className="no-print text-xs text-muted hover:underline" onClick={() => onOverride(f.key, null)}>
+                          <button type="button" className="no-print text-xs text-muted hover:underline" onClick={() => onOverride(f.key, null)}>
                             Undo
                           </button>
                         )}
@@ -101,7 +103,8 @@ export function BriefTab({
       {checks.length === 0 && <p className="text-sm text-muted">Nothing confirmed yet.</p>}
       <ul className="space-y-1">
         {checks.map((c, n) => (
-          <li key={n} className="flex items-center gap-2 text-sm">
+          // biome-ignore lint/suspicious/noArrayIndexKey: two checklist lines can have the same text
+          <li key={`${c.text}-${n}`} className="flex items-center gap-2 text-sm">
             <input
               type="checkbox"
               id={`chk-${n}`}
@@ -113,7 +116,7 @@ export function BriefTab({
             </label>
             {c.user && <SourceTag source="user" />}
             {c.user && (
-              <button className="no-print text-xs text-muted hover:underline" onClick={() => onChecks(checks.filter((_, k) => k !== n))}>
+              <button type="button" className="no-print text-xs text-muted hover:underline" onClick={() => onChecks(checks.filter((_, k) => k !== n))}>
                 remove
               </button>
             )}
@@ -137,7 +140,11 @@ export function BriefTab({
         <Button variant="primary" onClick={onCopy}>Copy brief</Button>
         <Button onClick={onDownload}>Download .md</Button>
         <Button onClick={() => window.print()}>Print / save as PDF</Button>
+        <Button onClick={onShare}>Copy a share link</Button>
       </div>
+      <p className="no-print mt-2 text-xs text-muted">
+        A share link opens a read-only copy of this brief and its open questions. The brief travels inside the link; nothing is stored on a server.
+      </p>
     </div>
   );
 }

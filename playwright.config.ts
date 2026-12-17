@@ -23,7 +23,7 @@ export default defineConfig({
     command: `npx next start -p ${PORT}`,
     url: `http://localhost:${PORT}/api/health`,
     reuseExistingServer: !process.env.CI,
-    env: { GEMINI_API_KEY: "" },
+    env: { GEMINI_API_KEY: "", RATE_LIMIT_PER_10_MIN: "1000" },
     timeout: 60_000,
   },
 });

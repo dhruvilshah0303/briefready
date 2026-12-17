@@ -74,6 +74,18 @@ Round 3 was about finishing the product: delivering the three improvements we co
 
 ## Testing added
 
-- Unit tests: 38 → **104** (new files for each improvement).
-- **22 end-to-end tests** in a real browser (including an accessibility check), now part of CI.
+- Unit tests: 38 → **142** (new files for each improvement, for share links and drafts, and for the Gemini and network calls), covering 94% of the lines in `src/lib`.
+- **24 end-to-end tests** in a real browser (including an accessibility check), now part of CI.
+- A linter (Biome, with accessibility rules) and a coverage report in CI.
 - Evaluation: 7 → **9** requests.
+
+## Final pass after a self-review against the marking scheme
+
+We rated our own submission as a judge would and fixed what we could:
+
+- **Round Trip v2, wider:** app platforms are now compared by value (“only Android for now” is a change from “Android and iOS”); a reply that drops something (“we don’t need home delivery any more”) turns the item into “Not needed: Home delivery”, quoting the client, shown as **Removed** and reversible.
+- **Privacy Shield, fewer misses:** names before an action (“Rahul will approve”, “Priya handles payments”), after a relation (“my nephew Rohan”) and phone numbers with dots are now hidden; 12 everyday sentences (“Admin will approve orders”, “Our designer will send the logo”) are tested to stay untouched.
+- **Share link:** a read-only copy of the brief and its open questions, with nothing stored on a server.
+- **Code quality:** linter with accessibility rules in CI (every finding fixed or explained in the code, including keyboard access to items), coverage report, tests for the Gemini call and network errors, main screen split into smaller files.
+- **Reliability:** the page warms the analysis routes up on load; the rate limit can be raised for tests only.
+- **Licence:** MIT.

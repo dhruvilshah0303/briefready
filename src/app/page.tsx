@@ -1,18 +1,16 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import type { Analysis, Item, ProjectType, Question } from "@/lib/types";
-import { PROJECT_TYPES } from "@/lib/types";
+import type { Analysis, Item, ProjectType } from "@/lib/types";
 import type { ReplyAnalysis } from "@/lib/reply";
 import { recompute } from "@/lib/analyze";
 import { briefMarkdown } from "@/lib/brief";
 import { questionsMessage } from "@/lib/questions";
 import { SAMPLES } from "@/lib/samples";
 import { cleanRequest, MAX_CHARS, makeId } from "@/lib/text";
-import { PROJECT_TYPE_DEFS } from "@/lib/checklist";
-import { collectEntities, leaksPersonal, maskKnown, maskText, type PiiEntity } from "@/lib/privacy";
+import { collectEntities, leaksPersonal, maskKnown, maskText } from "@/lib/privacy";
 import { restoreAnalysis, restoreReply } from "@/lib/shield";
-import { mergeThread, threadChoices, type Choices, type ReplyRecord } from "@/lib/thread";
+import { mergeThread, threadChoices, type ReplyRecord } from "@/lib/thread";
 import { postJSON } from "@/lib/net";
 import { RequestView } from "@/components/RequestView";
 import { ReviewTab } from "@/components/ReviewTab";
@@ -24,57 +22,10 @@ import { HowItWorks } from "@/components/HowItWorks";
 import { LoadingSteps } from "@/components/LoadingSteps";
 import { PrivacyPreview } from "@/components/PrivacyPreview";
 import { Button, ConfirmButton } from "@/components/ui";
-
-// v2: Round 3 drafts (replies as a thread, privacy table, project type). Older drafts are ignored.
-const STORAGE_KEY = "briefready:draft:v2";
-
-interface Draft {
-  version: 2;
-  text: string;
-  shown: string[]; // Privacy Shield: details the user chose NOT to hide
-  entities: PiiEntity[]; // Privacy Shield: what was hidden (request + replies)
-  analysis: Analysis | null; // already mapped back to the real text
-  projectType: ProjectType | null; // set when the user changes the type
-  items: Item[]; // request items + the user's own edits and additions
-  replies: ReplyRecord[];
-  choices: Choices; // Round Trip v2: which answer stands, per change/conflict
-  customQuestions: Question[] | null;
-  overrides: Record<string, string>;
-  checked: Record<string, boolean>;
-  userChecks: CheckItem[];
-}
-
-const EMPTY: Draft = {
-  version: 2,
-  text: "",
-  shown: [],
-  entities: [],
-  analysis: null,
-  projectType: null,
-  items: [],
-  replies: [],
-  choices: {},
-  customQuestions: null,
-  overrides: {},
-  checked: {},
-  userChecks: [],
-};
-
-/** A saved draft we can trust, or null (old version, broken JSON, edited by hand…). */
-function readDraft(raw: string | null): Draft | null {
-  if (!raw) return null;
-  try {
-    const d = JSON.parse(raw) as Partial<Draft>;
-    if (d.version !== 2 || typeof d.text !== "string") return null;
-    if (d.analysis && (!Array.isArray(d.analysis.items) || typeof d.analysis.request !== "string")) return null;
-    if (!Array.isArray(d.items) || !Array.isArray(d.replies)) return null;
-    return { ...EMPTY, ...d } as Draft;
-  } catch {
-    return null;
-  }
-}
-
-type Tab = "review" | "brief" | "questions" | "reply";
+import { EMPTY, readDraft, STORAGE_KEY, type Draft } from "@/lib/draft";
+import { encodeBrief } from "@/lib/share";
+import { PROJECT_TYPE_DEFS } from "@/lib/checklist";
+import { Header, NextStep, PrivacyNote, ProjectTypePicker, type Tab } from "@/components/PageParts";
 
 export default function Home() {
   const [d, setD] = useState<Draft>(EMPTY);
@@ -113,6 +64,8 @@ export default function Home() {
       /* storage unavailable (private mode): start fresh */
     }
     setLoaded(true);
+    // Wake the analysis routes up while the user is still typing (serverless cold starts).
+    for (const route of ["/api/analyze", "/api/reply"]) fetch(route).catch(() => {});
     fetch("/api/health")
       .then((r) => r.json())
       .then((h) => setAiOn(Boolean(h.ai)))
@@ -229,6 +182,32 @@ export default function Home() {
     return briefMarkdown(brief, d.analysis.request);
   }
 
+  async function shareLink() {
+    if (!live || !d.analysis) return;
+    const sourceText = (f: (typeof live.brief.fields)[number]) =>
+      f.key in d.overrides ? "added by you" : f.reply ? `from client reply ${f.reply}` : f.sources[0] === "user" ? "added by you" : "from the request";
+    const fields = live.brief.fields.map((f) => {
+      const value = d.overrides[f.key] ?? f.value;
+      return { label: f.label, value, conflict: f.key in d.overrides ? undefined : f.conflict, from: value ? sourceText(f) : "" };
+    });
+    const deliverables = live.brief.fields.find((f) => f.key === "deliverables");
+    const title = (deliverables && (d.overrides.deliverables ?? deliverables.value)) || "Project brief";
+    try {
+      const hash = await encodeBrief({
+        v: 1,
+        title: title.slice(0, 200),
+        type: PROJECT_TYPE_DEFS[type].label,
+        at: new Date().toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" }),
+        fields: fields.map((f) => ({ ...f, value: f.value?.slice(0, 2000) ?? null })),
+        checklist: checks.slice(0, 60).map((c) => ({ text: c.text.slice(0, 300), done: c.done })),
+        questions: questions.slice(0, 20).map((q) => q.text.slice(0, 600)),
+      });
+      await copy(`${window.location.origin}/share#${hash}`, "Share link");
+    } catch {
+      setToast("Couldn’t make a share link in this browser. Use Copy brief instead.");
+    }
+  }
+
   /** Edits go to wherever the item lives: the request items, or the reply it came from. */
   function updateItem(id: string, patch: Partial<Item>) {
     setD((p) => {
@@ -301,7 +280,7 @@ export default function Home() {
           <div className="mt-3 flex flex-wrap items-center gap-2">
             <span className="text-sm text-muted">Try a sample:</span>
             {SAMPLES.map((s) => (
-              <button
+              <button type="button"
                 key={s.id}
                 className="rounded-full border border-line bg-soft px-3 py-1 text-xs font-semibold hover:border-teal disabled:opacity-50"
                 onClick={() => {
@@ -329,7 +308,7 @@ export default function Home() {
               {loading ? "Analysing…" : error ? "Try again" : "Analyse request"}
             </Button>
             {d.text && !loading && (
-              <button className="text-xs font-semibold text-muted hover:text-ink hover:underline" onClick={() => setD({ ...d, text: "" })}>
+              <button type="button" className="text-xs font-semibold text-muted hover:text-ink hover:underline" onClick={() => setD({ ...d, text: "" })}>
                 Clear
               </button>
             )}
@@ -432,7 +411,7 @@ export default function Home() {
                 ["reply", `4 · ${replyLabel}`],
               ] as Array<[Tab, string]>
             ).map(([t, label]) => (
-              <button
+              <button type="button"
                 key={t}
                 role="tab"
                 id={`tab-${t}`}
@@ -482,6 +461,7 @@ export default function Home() {
                   }))
                 }
                 onCopy={() => copy(currentBriefMd(), "Brief")}
+                onShare={shareLink}
                 onDownload={() => {
                   const blob = new Blob([currentBriefMd()], { type: "text/markdown" });
                   const url = URL.createObjectURL(blob);
@@ -535,99 +515,5 @@ export default function Home() {
       )}
       <PrivacyNote />
     </main>
-  );
-}
-
-/** Improvement 2: the project type, why it was chosen, and a way to change it. */
-function ProjectTypePicker({
-  type,
-  quote,
-  byUser,
-  onChange,
-}: {
-  type: ProjectType;
-  quote: string | null;
-  byUser: boolean;
-  onChange: (t: ProjectType) => void;
-}) {
-  return (
-    <div className="no-print mt-3 flex flex-wrap items-center gap-2 rounded-lg border border-line bg-white px-3 py-2 text-sm">
-      <label htmlFor="ptype" className="font-semibold">
-        Project type:
-      </label>
-      <select
-        id="ptype"
-        value={type}
-        onChange={(e) => onChange(e.target.value as ProjectType)}
-        className="rounded border border-line bg-cream px-2 py-1 font-semibold"
-      >
-        {PROJECT_TYPES.map((t) => (
-          <option key={t} value={t}>
-            {PROJECT_TYPE_DEFS[t].label}
-          </option>
-        ))}
-      </select>
-      <span className="text-xs text-muted">
-        {byUser
-          ? "Changed by you. The checklist, questions and brief now follow this type."
-          : quote
-            ? `Chosen from the client’s words “${quote}”. Change it if that’s wrong: the checklist and questions update instantly.`
-            : "No project type words found, so we used the website checklist. Change it if this is an app, an online store or a booking system."}
-      </span>
-    </div>
-  );
-}
-
-/** A short “what next” line under each step, so nobody needs a walkthrough. */
-function NextStep({ tab, onGo, conflicts }: { tab: Tab; onGo: (t: Tab) => void; conflicts: number }) {
-  const next: Record<Tab, { text: string; go?: Tab; label?: string }> = {
-    review: conflicts
-      ? { text: "First choose which answer stands for each conflict above." }
-      : { text: "Checked the labels? The brief is built from the Confirmed items.", go: "brief", label: "Next: see the brief →" },
-    brief: { text: "Everything “To be confirmed” becomes a question for the client.", go: "questions", label: "Next: questions to send →" },
-    questions: { text: "Copy the questions and send them on WhatsApp or email. When the client answers…", go: "reply", label: "Next: paste the reply →" },
-    reply: { text: "After each reply, check Review for any conflict, then send the remaining questions.", go: "questions", label: "Back to questions" },
-  };
-  const n = next[tab];
-  return (
-    <div className="no-print mt-6 flex flex-wrap items-center justify-between gap-2 rounded-lg border border-dashed border-line bg-white/60 px-3 py-2 text-sm text-muted">
-      <span>{n.text}</span>
-      {n.go && (
-        <Button variant="ghost" onClick={() => { onGo(n.go!); window.scrollTo({ top: 0, behavior: "smooth" }); }}>
-          {n.label}
-        </Button>
-      )}
-    </div>
-  );
-}
-
-function Header({ compact = false }: { compact?: boolean }) {
-  return (
-    <header>
-      <h1 className={`font-serif font-bold text-teal ${compact ? "text-2xl" : "text-5xl"}`}>BriefReady</h1>
-      {!compact && (
-        <p className="mt-2 font-serif text-xl text-ink-2">
-          Paste a client’s message. See what they actually asked for, what’s still vague, and what{" "}
-          <em className="text-orange">nobody has decided yet</em>.
-        </p>
-      )}
-      {!compact && (
-        <p className="mt-3 inline-block rounded-lg bg-teal px-3 py-1.5 text-sm text-white">
-          <b>Quote it or ask it:</b> if a detail can’t be quoted from the client’s words, it becomes a question.
-        </p>
-      )}
-    </header>
-  );
-}
-
-function PrivacyNote() {
-  return (
-    <footer className="no-print mx-auto mt-8 max-w-3xl text-center text-xs leading-5 text-muted">
-      Personal details (phone numbers, emails, UPI IDs, names, addresses) are replaced with placeholders in your browser before anything is
-      sent. The rest of the text goes to Google’s Gemini API for analysis and is not stored by BriefReady. On Gemini’s free tier, Google may
-      use submitted text to improve its products. Drafts are saved only in this browser.
-      <br />
-      BriefReady · Team Duo Dynamic · CodeEncoders India 2026
-    </footer>
   );
 }

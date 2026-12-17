@@ -74,3 +74,11 @@ describe("visibility of the quote check and deliverable fallback", () => {
     expect(a.brief.fields.find((f) => f.key === "deliverables")!.value).toBe("Website");
   });
 });
+
+describe("rule-only replies", () => {
+  it("a sentence that is already a confirmed answer isn't reused as a vague mention of another topic", async () => {
+    const r = await analyzeReply("Pages: Home, Menu and Contact. We will send all the photos.", [], ["features", "content", "pages"], { extractor: null });
+    expect(r.items.find((i) => i.decision === "features")).toBeUndefined();
+    expect(r.items.find((i) => i.decision === "pages")?.label).toBe("confirmed");
+  });
+});

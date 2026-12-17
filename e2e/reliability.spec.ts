@@ -15,7 +15,7 @@ test("empty or blank input can't be sent", async ({ page }) => {
 test("a double click sends one request", async ({ page }) => {
   let calls = 0;
   await page.route("**/api/analyze", async (route) => {
-    calls++;
+    if (route.request().method() === "POST") calls++; // the page also sends a GET to warm the route up
     await new Promise((r) => setTimeout(r, 400));
     await route.continue();
   });

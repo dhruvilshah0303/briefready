@@ -42,7 +42,29 @@ const NOT_A_NAME = new Set(
   ).split(" "),
 );
 
-const NAME_WORD = String.raw`[A-Z][a-z]+(?:[-'][A-Z]?[a-z]+)?`;
+// People someone might mention by name in a project request.
+const RELATIONS =
+  "brother|sister|nephew|niece|cousin|son|daughter|husband|wife|friend|partner|co-founder|cofounder|manager|accountant|designer|developer|boss|uncle|aunt|father|mother|dad|mom|mum|colleague|assistant|staff member|employee";
+// Verbs that follow a person who decides, approves or provides something.
+const NAME_ACTIONS = [
+  "will (?:approve|decide|check|review|sign off|sign|send|share|give|provide|handle|help|confirm|call|contact|look after|take care of|manage|pay|write|upload|coordinate|test)",
+  "(?:can|should|must|would) (?:approve|decide|check|review|sign off|send|share|give|provide|handle|help|confirm|call|contact|manage)",
+  "(?:approves|decides|handles|manages|says|said|wants|wanted|told|asked|suggested|prefers|knows|has the|is handling|is the owner|is our)",
+].join("|");
+// Capitalised words that start sentences or name things, not people.
+const COMMON_CAPS = new Set(
+  (
+    "The A An And But Also Then So Or It Its They We He She This That These Those There Which Who What Where When Why How Our My Your Their His Her " +
+    "Everything Anything Something Nothing Everyone Someone Anyone Nobody Customers Customer Users User Clients Client Admin Admins Staff Payment Payments " +
+    "Delivery Orders Order Booking Bookings Site Page Pages Design Designer Developer Content Photos Photo Menu Price Prices Budget Deadline Launch Logo " +
+    "Management Marketing Sales Support Accounts Account Owner Owners Team Company Business Shop Store App Website Brand Product Products Service Services " +
+    "Google Instagram WhatsApp Facebook Zomato Swiggy Amazon Flipkart Razorpay Paytm Shopify Android Apple UPI GST English Hindi Gujarati " +
+    "Monday Tuesday Wednesday Thursday Friday Saturday Sunday January February March April May June July August September October November December " +
+    "Mom Mum Dad Papa Mummy Sir Madam Nephew Brother Sister Partner Manager Accountant Doctor Teacher Principal Parents Students Patients Members"
+  ).split(" "),
+);
+
+const NAME_WORD = "[A-Z][a-z]+(?:[-'][A-Z]?[a-z]+)?";
 const NAME = String.raw`${NAME_WORD}(?:\s+${NAME_WORD}){0,2}`;
 
 interface Rule {
@@ -64,7 +86,7 @@ const RULES: Rule[] = [
   // Indian mobile numbers (+91 / 0 optional) and landlines with an STD code.
   {
     kind: "PHONE",
-    re: /(?<![\w₹.,])(?:(?:\+|00)?91[\s-]?|0)?[6-9]\d{2}[\s-]?\d{2}[\s-]?\d{5}(?![\d,])|(?<![\w₹.,])(?:\+|00)?91[\s-]?[6-9]\d{4}[\s-]?\d{5}(?![\d,])|(?<![\w₹.,])0\d{2,4}[\s-]\d{6,8}(?![\d,])/g,
+    re: /(?<![\w₹.,])(?:(?:\+|00)?91[\s-]?|0)?[6-9]\d{2}[\s-]?\d{2}[\s-]?\d{5}(?![\d,])|(?<![\w₹.,])(?:\+|00)?91[\s-]?[6-9]\d{4}[\s-]?\d{5}(?![\d,])|(?<![\w₹.,])0\d{2,4}[\s-]\d{6,8}(?![\d,])|(?<![\w₹.,])(?:\+91[\s.]?)?[6-9]\d{4}\.\d{5}(?![\d.,])/g,
   },
   { kind: "PIN", re: /\b(?:pin\s?code|pincode|pin|postal code)\s*[:\-–]?\s*([1-9]\d{2}\s?\d{3})\b/gi, group: 1 },
   {
@@ -88,6 +110,26 @@ const RULES: Rule[] = [
       return /^[A-Z]/.test(m[1]) && !NOT_A_NAME.has(first);
     },
   },
+  // A relative or colleague named in passing: “my nephew Rahul”, “our accountant, Mehul Shah,”.
+  {
+    kind: "NAME",
+    re: new RegExp(
+      String.raw`\b(?:[Mm]y|[Oo]ur)\s+(?:${RELATIONS})\s*,?\s+(${NAME})`,
+      "g",
+    ),
+    group: 1,
+    accept: (m) => !NOT_A_NAME.has(m[1].split(/\s+/)[0]) && !COMMON_CAPS.has(m[1].split(/\s+/)[0]),
+  },
+  // A name doing something: “Rahul will approve the design”, “Priya handles payments”.
+  {
+    kind: "NAME",
+    re: new RegExp(String.raw`(?<![\p{L}\p{N}@.])(${NAME})\s+(?:${NAME_ACTIONS})\b`, "gu"),
+    group: 1,
+    accept: (m) => {
+      const words = m[1].split(/\s+/);
+      return words.every((w) => !NOT_A_NAME.has(w) && !COMMON_CAPS.has(w));
+    },
+  },
   // Sign-offs: “Regards, Priya” / “Thanks,\nRahul Shah” / “- Priya” at the end of a line.
   {
     kind: "NAME",
@@ -101,13 +143,9 @@ const RULES: Rule[] = [
 export function findPersonal(text: string): PiiHit[] {
   const hits: PiiHit[] = [];
   for (const r of RULES) {
-    const re = new RegExp(r.re.source, r.re.flags.includes("g") ? r.re.flags : r.re.flags + "g");
-    let m: RegExpExecArray | null;
-    while ((m = re.exec(text))) {
-      if (m[0].length === 0) {
-        re.lastIndex++;
-        continue;
-      }
+    const re = new RegExp(r.re.source, r.re.flags.includes("g") ? r.re.flags : `${r.re.flags}g`);
+    for (const m of text.matchAll(re)) {
+      if (m[0].length === 0) continue;
       if (r.accept && !r.accept(m, text)) continue;
       const g = r.group ?? 0;
       const value = m[g];

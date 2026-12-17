@@ -90,11 +90,12 @@ export function RequestView({
     const isSel = selected ? m.itemIds.includes(selected) : false;
     parts.push(
       <mark
-        key={n}
+        key={`m-${m.start}`}
         data-items={m.itemIds.join(" ")}
         className={`hl-${m.label} ${isSel ? "hl-selected" : ""}`}
         onClick={() => onSelect(m.itemIds[0])}
         title={m.label === "confirmed" ? "Confirmed. Click to see the item" : "Unclear. Click to see why"}
+        // biome-ignore lint/a11y/noNoninteractiveElementToInteractiveRole: an inline highlight inside running text stays a <mark>; it gets button keyboard support
         role="button"
         tabIndex={0}
         aria-label={`${m.label === "confirmed" ? "Confirmed" : "Unclear"}: ${text.slice(m.start, m.end)}`}
@@ -113,7 +114,7 @@ export function RequestView({
   if (pos < text.length) parts.push(...piece(pos, text.length, "end"));
 
   return (
-    <div ref={ref} aria-label={label} className="whitespace-pre-wrap break-words font-serif text-[15px] leading-8 text-ink-2">
+    <div ref={ref} role="region" aria-label={label} className="whitespace-pre-wrap break-words font-serif text-[15px] leading-8 text-ink-2">
       {parts}
     </div>
   );

@@ -1,38 +1,42 @@
 # Testing
 
-We test BriefReady at four levels. Everything except the live checks runs automatically on every push (GitHub Actions, see the CI badge in the README).
+We test BriefReady at four levels. Everything except the live checks runs automatically on every push (GitHub Actions, see the CI badge in the README), together with a type check and a linter (Biome, including its accessibility rules).
 
 | Level | What | How many | Command |
 |---|---|---|---|
-| Unit tests | The engine: quote check, rules, checklists, questions, brief, Privacy Shield, reply thread | **104** | `npm test` |
-| End-to-end tests | The main journeys in a real browser against a production build, with no AI key (rule-only mode), plus an automated accessibility check | **22** (21 desktop + 1 phone) | `npm run build && npm run test:e2e` |
+| Unit tests | The engine: quote check, rules, checklists, questions, brief, Privacy Shield, reply thread, share links, saved drafts, and the Gemini and network calls (with a fake network) | **142**, covering **94%** of the lines in `src/lib` | `npm test` (`npm run test:coverage` for coverage) |
+| End-to-end tests | The main journeys in a real browser against a production build, with no AI key (rule-only mode), plus an automated accessibility check | **24** (23 desktop + 1 phone) | `npm run build && npm run test:e2e` |
 | Evaluation | 6 sample requests + 3 real requests from user testing; fails if any Confirmed item lacks a verified quote | 9 requests, result **0** | `npm run eval` |
 | Live checks | The deployed site with the real Gemini model | see below | by hand / browser |
 
 Real users: 3 user-testing sessions with small business owners, each followed by fixes. See [USER_TESTING.md](USER_TESTING.md).
 
-## Unit tests (104)
+## Unit tests (142)
 
 | File | Tests | What it covers |
 |---|---|---|
 | `tests/engine.test.ts` | 34 | Quote matching (whole words, pieces in order, “...”), added facts (“four” = “4”), vague words incl. Hinglish, very short deadlines, the clash check, rule-only mode, prompt injection, the brief never containing invented details, business questions, garbled AI quotes never shown to the client, one test per real user-testing request, honest notices for requests with no words or in Gujarati/Hindi script |
 | `tests/project-types.test.ts` | 25 | **Improvement 2**: project type detection for 8 real-style requests; the AI’s guess alone never decides; each type’s checklist; app and store questions; switching type keeps confirmed items; 8 business types; no false matches |
-| `tests/privacy.test.ts` | 28 | **Improvement 3**: 15 kinds of personal detail found; 7 normal project details left alone (amounts, dates, order numbers, business names, Instagram handles); nothing personal left in what is sent; same detail → same placeholder; un-hide; masked questions; the quote check works on masked text and maps back exactly; replies use the same table |
-| `tests/thread.test.ts` | 10 | **Improvement 1**: reading dates, amounts and pages; comparing by value; repeat → nothing changes; deliberate change → applied and reversible; conflict → brief waits and a question is asked; adding a page is a visible change; undo restores exactly; history order; answering an open question; the clash question disappears once a budget is given and a conflict question comes first |
-| `tests/reply.test.ts` | 5 | Replies are quote-checked against the reply text, not the request |
+| `tests/privacy.test.ts` | 39 | **Improvement 3**: 21 kinds of personal detail found (including “Rahul will approve”, “my nephew Rohan”, phone numbers with dots); 12 normal project details left alone (including “Admin will approve orders”, “Our designer will send the logo”) (amounts, dates, order numbers, business names, Instagram handles); nothing personal left in what is sent; same detail → same placeholder; un-hide; masked questions; the quote check works on masked text and maps back exactly; replies use the same table |
+| `tests/thread.test.ts` | 15 | **Improvement 1**: reading dates, amounts and pages; comparing by value; app platforms compared (“only Android for now” is a change); a reply that drops something (“we don’t need home delivery any more”) replaces it with “Not needed: …”, and the user can keep it; dropping part of a combined item never removes the whole item; repeat → nothing changes; deliberate change → applied and reversible; conflict → brief waits and a question is asked; adding a page is a visible change; undo restores exactly; history order; answering an open question; the clash question disappears once a budget is given and a conflict question comes first |
+| `tests/reply.test.ts` | 6 | Replies are quote-checked against the reply text, not the request; without the AI, a sentence that is already a confirmed answer isn’t reused as a vague mention of another topic |
 | `tests/live-fixture.test.ts` | 2 | Real Gemini output recorded from the live site, replayed through the current code |
+| `tests/ai-and-network.test.ts` | 16 | The Gemini call with a fake network: the key stays out of the URL, the request is sent as marked data, “thinking” parts are ignored, a busy model (503/429) moves straight to the backup, a server error is retried once, a bad request isn’t repeated, non-JSON and off-schema answers are rejected, a slow model times out. The browser’s calls to our API: offline, rate limit, HTML 500, validation message, non-JSON, time limit |
+| `tests/share.test.ts` | 3 | Share links: a brief round-trips (including Hindi script and ₹), the link is URL-safe and compressed, a broken or cut-short link is refused |
+| `tests/draft.test.ts` | 2 | The saved draft: older drafts get new fields filled in; broken JSON, old versions and hand-edited drafts are ignored |
 
-## End-to-end tests (22)
+## End-to-end tests (24)
 
 Run in Chromium with Playwright against `next start`. No AI key, so they also prove the product works when the AI is unavailable.
 
 | Journey | Checks |
 |---|---|
+| Share link | “Copy a share link” → opening it shows the brief read-only, with “To be confirmed” rows and the open questions; **the brief is never in any request the browser makes** (it lives after “#”); a cut-short link says so |
 | Main journey | Sample → analyse → checklist and clash visible → click a highlighted phrase → brief “To be confirmed” → copy brief → questions (clash first) → copy questions (clipboard content checked) → client reply → brief shows the reply’s values, tagged “from client reply 1” |
 | Quote check tester | “Made-up words” is rejected on screen |
 | Editing | Add your own item → tagged “added by you” → the checklist decision becomes settled |
 | Privacy Shield | Preview lists 3 details and shows the masked text; **the network traffic is read and must not contain the phone number, email or name** (request and reply); the real details are shown on screen with 🔒; un-hiding a detail sends it |
-| Round Trip v2 | A change (“postpone… instead”) is applied, a different budget becomes a conflict; the brief shows the conflict; the first question asks which one stands; choosing in Review fills the brief; “Use this instead” reverses the change; history; highlighted reply words; undo restores the brief; the same reply can’t be added twice |
+| Round Trip v2 | A change (“postpone… instead”) is applied, a different budget becomes a conflict; the brief shows the conflict; the first question asks which one stands; choosing in Review fills the brief; “Use this instead” reverses the change; history; highlighted reply words; undo restores the brief; the same reply can’t be added twice; a reply that drops an agreed item (“we don’t need home delivery any more”) shows a **Removed** card and “Not needed: Home delivery” in the brief, and “Use this instead” keeps it |
 | Project types | An Android app request uses the app checklist and shows the client’s words; no website wording in questions; switching to Online store shows shipping; salon request gets salon questions |
 | Reliability | Empty and blank input can’t be sent (button and Ctrl+Enter); a double click sends one request; refresh keeps the draft, replies and conflicts; a server error (HTML 500) shows a clear message and keeps the text; offline shows a clear message; rate limit (429) shows the server’s message; a broken saved draft starts fresh; New request asks first; the API rejects empty (400), too long (413), malformed JSON (400) and unknown decisions (400) and accepts emoji-only text; unknown pages show a friendly 404 |
 | Accessibility | **axe-core** (WCAG 2.1 A + AA rules) on the input screen, Review, Brief, Questions and the reply view with a conflict: no serious or critical problems allowed |
@@ -59,12 +63,13 @@ Run in Chromium with Playwright against `next start`. No AI key, so they also pr
 | Written like this | Hidden? |
 |---|---|
 | “Dr. Mehta”, “this is Priya Shah”, “I am Rahul Verma”, “my name is…”, “Thanks,\nAnjali” | Yes |
-| “Rahul will approve” (no intro word) | **No** |
+| “Rahul will approve”, “Priya handles payments”, “my nephew Rohan” | Yes (added in the final pass) |
+| A name with no intro word and no action (“Rahul and I discussed it”), or written in lower case | **No** |
 | “Sweet Treats bakery” (business name) | No, by design |
 | “Shop No. 12, Alkapuri Road”, “Our address is …” | Yes |
 | “12 Alkapuri Road” with no keyword | **No** |
 | “98765 43210”, “+91 98765 43210”, “098765-43210”, “0265-2345678” | Yes |
-| “98765.43210” (dots) | **No** |
+| “98765.43210” (dots) | Yes (added in the final pass) |
 
 The “See exactly what will be sent” preview is there so the user can catch these before sending.
 

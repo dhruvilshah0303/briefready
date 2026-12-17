@@ -27,6 +27,12 @@ describe("finding personal details", () => {
     ["Hi, this is Priya Shah from Sweet Treats.", "NAME:Priya Shah"],
     ["I am Rahul Verma, the owner.", "NAME:Rahul Verma"],
     ["Thanks,\nAnjali", "NAME:Anjali"],
+    ["Rahul will approve the final design.", "NAME:Rahul"],
+    ["Photos: Priya Mehta will send them.", "NAME:Priya Mehta"],
+    ["Ask before launch, Kiran handles payments.", "NAME:Kiran"],
+    ["My nephew Rohan will help with photos.", "NAME:Rohan"],
+    ["our accountant, Mehul Shah, needs GST invoices", "NAME:Mehul Shah"],
+    ["call 98765.43210", "PHONE:98765.43210"],
   ])("%s", (text, expected) => {
     expect(kinds(text)).toContain(expected);
   });
@@ -39,6 +45,11 @@ describe("finding personal details", () => {
     "We run a small bakery in Pune called Sweet Treats.",
     "Our Instagram is @sweet_treats_pune and our site is sweettreats.in",
     "Need it by 15/01/2027. 5 pages, 30 products.",
+    "My nephew will send the photos.",
+    "Everything will be ready by March. Admin will approve orders.",
+    "Customers can book slots. Payment will be by UPI.",
+    "Google will index it. Swiggy handles delivery. Our designer will send the logo.",
+    "Price is 12000.50 per month.",
   ])("leaves normal project details alone: %s", (text) => {
     expect(findPersonal(text)).toEqual([]);
   });

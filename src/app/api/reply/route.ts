@@ -15,8 +15,13 @@ const Body = z.object({
 });
 
 const WINDOW_MS = 10 * 60 * 1000;
-const LIMIT = 20;
+const LIMIT = Number(process.env.RATE_LIMIT_PER_10_MIN) || 20; // raised only for the end-to-end tests
 const hits = new Map<string, { count: number; reset: number }>();
+
+/** Warm-up: the page calls this when it opens, so the first real request doesn't wait for a cold start. */
+export function GET() {
+  return NextResponse.json({ ok: true });
+}
 
 export async function POST(req: Request) {
   const ip = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "local";

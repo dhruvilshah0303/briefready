@@ -95,7 +95,7 @@ function FoolTheCheck({ request, items }: { request: string; items: Item[] }) {
 
   if (!open)
     return (
-      <button className="mt-3 text-sm font-semibold text-teal hover:underline" onClick={() => setOpen(true)}>
+      <button type="button" className="mt-3 text-sm font-semibold text-teal hover:underline" onClick={() => setOpen(true)}>
         🧪 Try to fool the quote check →
       </button>
     );
@@ -105,7 +105,7 @@ function FoolTheCheck({ request, items }: { request: string; items: Item[] }) {
       <p className="mb-2 font-semibold">Pretend you’re the AI. Claim something is Confirmed and give the client’s “quote”.</p>
       <div className="mb-2 flex flex-wrap gap-1">
         {presets.map((p) => (
-          <button
+          <button type="button"
             key={p.name}
             className="rounded-full border border-line bg-soft px-2 py-0.5 text-xs font-semibold hover:border-teal"
             onClick={() => {

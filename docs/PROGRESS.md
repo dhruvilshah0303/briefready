@@ -9,7 +9,7 @@
 | B3 | Review screen + editing | ✅ Split view, click-to-highlight, change label, edit, delete, add own item |
 | B4 | Brief, questions, export | ✅ Editable brief, checklist, top 5 questions, copy / Markdown / print |
 | B5 | Decision Coverage Map ② + ranking | ✅ `src/lib/checklist.ts`, `src/lib/coverage.ts`, `src/lib/questions.ts` |
-| B6 | Testing + user feedback | ✅ 104 unit tests, 22 end-to-end tests, evaluation script, CI on every push. 3 real user-testing sessions with fixes: see `USER_TESTING.md` |
+| B6 | Testing + user feedback | ✅ 142 unit tests, 24 end-to-end tests, linter, evaluation script, CI on every push. 3 real user-testing sessions with fixes: see `USER_TESTING.md` |
 
 ## Cut line check
 

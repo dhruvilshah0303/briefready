@@ -14,11 +14,14 @@ export function dateValues(text: string): string[] {
   const re = new RegExp(DATE_RE.source, "gi");
   for (const m of text.matchAll(re)) {
     const s = m[0].toLowerCase();
-    let d: RegExpMatchArray | null;
-    if ((d = s.match(/(\d{1,2})(?:st|nd|rd|th)?\s+(?:of\s+)?([a-z]+)/)) && monthOf(d[2])) out.add(`${+d[1]}-${monthOf(d[2])}`);
-    else if ((d = s.match(/([a-z]+)\s+(\d{1,2})/)) && monthOf(d[1])) out.add(`${+d[2]}-${monthOf(d[1])}`);
-    else if ((d = s.match(/(\d{1,2})[\/\-.](\d{1,2})/))) out.add(`${+d[1]}-${+d[2]}`);
-    else if ((d = s.match(/(\d+)\s+(day|week|month)/))) out.add(`in ${+d[1]} ${d[2]}`);
+    const dayMonth = s.match(/(\d{1,2})(?:st|nd|rd|th)?\s+(?:of\s+)?([a-z]+)/);
+    const monthDay = s.match(/([a-z]+)\s+(\d{1,2})/);
+    const numeric = s.match(/(\d{1,2})[/\-.](\d{1,2})/);
+    const relative = s.match(/(\d+)\s+(day|week|month)/);
+    if (dayMonth && monthOf(dayMonth[2])) out.add(`${+dayMonth[1]}-${monthOf(dayMonth[2])}`);
+    else if (monthDay && monthOf(monthDay[1])) out.add(`${+monthDay[2]}-${monthOf(monthDay[1])}`);
+    else if (numeric) out.add(`${+numeric[1]}-${+numeric[2]}`);
+    else if (relative) out.add(`in ${+relative[1]} ${relative[2]}`);
   }
   return [...out];
 }
@@ -60,8 +63,17 @@ export function pageValues(text: string): { names: string[]; count: number | nul
   return { names: [...new Set(names)].sort(), count: count ? +count[1] : names.length > 1 ? names.length : null };
 }
 
-export type FactTopic = "deadline" | "budget" | "pages";
-export const FACT_TOPICS: FactTopic[] = ["deadline", "budget", "pages"];
+/** App platforms named in a text: android, ios, web. */
+export function platformValues(text: string): string[] {
+  const out = new Set<string>();
+  if (/\bandroid\b/i.test(text)) out.add("android");
+  if (/\b(ios|iphones?|ipads?|apple)\b/i.test(text)) out.add("ios");
+  if (/\b(web app|web version|browser|desktop)\b/i.test(text)) out.add("web");
+  return [...out].sort();
+}
+
+export type FactTopic = "deadline" | "budget" | "pages" | "platforms";
+export const FACT_TOPICS: FactTopic[] = ["deadline", "budget", "pages", "platforms"];
 
 /**
  * Do two texts about the same topic give the same value?
@@ -80,6 +92,12 @@ export function compareFacts(topic: FactTopic, a: string, b: string): "same" | "
     if (!x.length || !y.length) return "unknown";
     return x.some((p) => y.some((q) => Math.abs(p - q) <= 0.05 * Math.max(p, q))) ? "same" : "different";
   }
+  if (topic === "platforms") {
+    const x = platformValues(a);
+    const y = platformValues(b);
+    if (!x.length || !y.length) return "unknown";
+    return x.join("|") === y.join("|") ? "same" : "different";
+  }
   const x = pageValues(a);
   const y = pageValues(b);
   if (x.names.length > 1 && y.names.length > 1) return x.names.join("|") === y.names.join("|") ? "same" : "different";
@@ -89,4 +107,8 @@ export function compareFacts(topic: FactTopic, a: string, b: string): "same" | "
 
 /** Words that say the client is changing an earlier answer on purpose. */
 export const CHANGE_WORDS =
-  /\b(instead|change[ds]?|changing|now|actually|revised?|updated?|new (date|deadline|budget)|postpone[ds]?|extend(ed)?|move[ds]?|moving|push(ed)? (it|back)|rather|anymore|any more|increase[ds]?|reduce[ds]?|can go up to|let'?s make it|make it|correction|sorry,? (i|we) meant)\b/i;
+  /\b(instead|change[ds]?|changing|now|actually|revised?|updated?|new (date|deadline|budget)|postpone[ds]?|extend(ed)?|move[ds]?|moving|push(ed)? (it|back)|rather|anymore|any more|increase[ds]?|reduce[ds]?|can go up to|let'?s make it|make it|correction|sorry,? (i|we) meant|for now|to start with|in phase 1|first version)\b/i;
+
+/** Words that say the client no longer wants something: “we don't need home delivery any more”. */
+export const REMOVE_WORDS =
+  /\b(no need (for|of|to)|(don'?t|do not|doesn'?t|does not|won'?t|will not) (need|want|require)|no longer (need|want)|not needed|not required|skip|remove|drop|leave out|without)\b/i;

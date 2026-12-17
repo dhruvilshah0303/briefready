@@ -16,13 +16,18 @@ export function ChoiceCard({ choice, onChoose }: { choice: Choice; onChoose: (ke
     <div
       className={`rounded-lg border p-3 text-sm ${pending ? "border-orange bg-[#fff4ec]" : "border-line bg-white"}`}
       role="group"
-      aria-label={`${title}: ${pending ? "conflict" : "changed"}`}
+      aria-label={`${title}: ${pending ? "conflict" : choice.kind === "removed" ? "removed" : "changed"}`}
     >
       <p className="mb-2 font-semibold">
         {pending ? (
           <>
             <span className="mr-1 rounded bg-orange px-1.5 text-[11px] font-bold text-white">Conflict</span>
             {title}: two answers disagree. Which one stands?
+          </>
+        ) : choice.kind === "removed" ? (
+          <>
+            <span className="mr-1 rounded bg-teal px-1.5 text-[11px] font-bold text-white">Removed</span>
+            {title}: the client no longer needs this.
           </>
         ) : choice.kind === "changed" ? (
           <>

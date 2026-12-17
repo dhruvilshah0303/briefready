@@ -147,3 +147,68 @@ describe("thread replay", () => {
     expect(recompute(a.request, t2.items).questions[0].text).toMatch(/Earlier you said .*₹15,000.*but later .*₹25,000/);
   });
 });
+
+describe("replies that drop something, and app platforms", () => {
+  const REQ = "We need an app for our bakery with home delivery and a loyalty points scheme. Android and iOS. Live by 15 January.";
+  const AI: AiResult = {
+    projectType: "app",
+    items: [
+      { decision: "features", title: "Home delivery", label: "confirmed", quotes: ["home delivery"], reason: "" },
+      { decision: "features", title: "Loyalty points", label: "confirmed", quotes: ["loyalty points scheme"], reason: "" },
+      { decision: "platforms", title: "Android and iOS", label: "confirmed", quotes: ["Android and iOS"], reason: "" },
+    ],
+  };
+  const ctx = async () => analyze(REQ, { extractor: fake(AI) });
+  const feats = (items: Parameters<typeof recompute>[1]) =>
+    recompute(REQ, items, "app").brief.fields.find((f) => f.key === "features")!.value ?? "";
+
+  it("“we don't need X any more” replaces X with “Not needed: X”, quoting the client", async () => {
+    const a = await ctx();
+    const r = await reply("We don't need home delivery any more, only pickup. Loyalty points are still a must.", 1);
+    const t = mergeThread(a.items, [r], {}, "app");
+    const ev = t.events[0].find((e) => e.kind === "removed")!;
+    expect(ev.before).toBe("home delivery");
+    expect(ev.after).toMatch(/^don't need home delivery any more/);
+    expect(feats(t.items)).toMatch(/Not needed: Home delivery/);
+    expect(feats(t.items)).toMatch(/Loyalty points/);
+    expect(feats(t.items)).not.toMatch(/(^|· )Home delivery/);
+  });
+
+  it("the user can keep the dropped item, and undoing the reply restores it", async () => {
+    const a = await ctx();
+    const r = await reply("No need for loyalty points.", 1);
+    const t = mergeThread(a.items, [r], {}, "app");
+    const ev = t.events[0].find((e) => e.kind === "removed")!;
+    const loyalty = a.items.find((i) => i.title === "Loyalty points")!;
+    const kept = mergeThread(a.items, [r], { [ev.key!]: loyalty.id }, "app");
+    expect(feats(kept.items)).toMatch(/(^|· )Loyalty points/);
+    expect(feats(kept.items)).not.toMatch(/Not needed/);
+    expect(feats(mergeThread(a.items, [], {}, "app").items)).toMatch(/Loyalty points/);
+  });
+
+  it("dropping part of a combined item doesn't remove the whole item", async () => {
+    const req = "Show our menu and let customers order custom cakes online.";
+    const a = await analyze(req, {
+      extractor: fake({ projectType: "website", items: [{ decision: "features", title: "Menu and custom cake orders", label: "confirmed", quotes: ["show our menu and let customers order custom cakes online"], reason: "" }] }),
+    });
+    const t = mergeThread(a.items, [await reply("We don't need cake orders, just the menu.", 1)]);
+    expect(t.events[0].some((e) => e.kind === "removed")).toBe(false);
+  });
+
+  it("a reply that doesn't mention an earlier item never removes it", async () => {
+    const a = await ctx();
+    const r = await reply("No need for a login page.", 1);
+    const t = mergeThread(a.items, [r], {}, "app");
+    expect(t.events[0].some((e) => e.kind === "removed")).toBe(false);
+    expect(feats(t.items)).toMatch(/Home delivery/);
+  });
+
+  it("compares app platforms: “only Android for now” is a change, a bare “Android” is a conflict", async () => {
+    const a = await ctx();
+    expect(compareFacts("platforms", "Android and iOS", "iPhone and Android")).toBe("same");
+    const changed = mergeThread(a.items, [await reply("Let's do only Android for now.", 1)], {}, "app");
+    expect(changed.events[0].find((e) => e.decision === "platforms")!.kind).toBe("changed");
+    const clash = mergeThread(a.items, [await reply("The app is for Android.", 1)], {}, "app");
+    expect(clash.events[0].find((e) => e.decision === "platforms")!.kind).toBe("conflict");
+  });
+});
