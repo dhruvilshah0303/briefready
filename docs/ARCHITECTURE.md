@@ -141,4 +141,4 @@ Replies use the same table (so a phone number in the reply gets the same `[PHONE
 - **Timeouts and fallbacks:** 12 s per AI call; a busy model (HTTP 429/503) goes straight to the backup model; other errors get one retry; then rule-only mode. The browser gives up after 45 s with a clear message, and the text is kept.
 - **Input handling:** empty, too long (413), malformed JSON (400), unknown decision ids (400), emoji-only text (works). Double clicks and repeated replies are blocked.
 - **Saved drafts:** versioned; a broken or old draft is detected and the app starts fresh with a notice.
-- **Tests:** 101 unit tests, 22 end-to-end tests in a real browser (including an axe accessibility check), and an evaluation script, all run on every push (details in [TESTING.md](TESTING.md)).
+- **Tests:** 104 unit tests, 22 end-to-end tests in a real browser (including an axe accessibility check), and an evaluation script, all run on every push (details in [TESTING.md](TESTING.md)).

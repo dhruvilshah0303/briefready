@@ -4,18 +4,18 @@ We test BriefReady at four levels. Everything except the live checks runs automa
 
 | Level | What | How many | Command |
 |---|---|---|---|
-| Unit tests | The engine: quote check, rules, checklists, questions, brief, Privacy Shield, reply thread | **101** | `npm test` |
+| Unit tests | The engine: quote check, rules, checklists, questions, brief, Privacy Shield, reply thread | **104** | `npm test` |
 | End-to-end tests | The main journeys in a real browser against a production build, with no AI key (rule-only mode), plus an automated accessibility check | **22** (21 desktop + 1 phone) | `npm run build && npm run test:e2e` |
 | Evaluation | 6 sample requests + 3 real requests from user testing; fails if any Confirmed item lacks a verified quote | 9 requests, result **0** | `npm run eval` |
 | Live checks | The deployed site with the real Gemini model | see below | by hand / browser |
 
 Real users: 3 user-testing sessions with small business owners, each followed by fixes. See [USER_TESTING.md](USER_TESTING.md).
 
-## Unit tests (101)
+## Unit tests (104)
 
 | File | Tests | What it covers |
 |---|---|---|
-| `tests/engine.test.ts` | 31 | Quote matching (whole words, pieces in order, “...”), added facts (“four” = “4”), vague words incl. Hinglish, very short deadlines, the clash check, rule-only mode, prompt injection, the brief never containing invented details, business questions, garbled AI quotes never shown to the client, one test per real user-testing request |
+| `tests/engine.test.ts` | 34 | Quote matching (whole words, pieces in order, “...”), added facts (“four” = “4”), vague words incl. Hinglish, very short deadlines, the clash check, rule-only mode, prompt injection, the brief never containing invented details, business questions, garbled AI quotes never shown to the client, one test per real user-testing request, honest notices for requests with no words or in Gujarati/Hindi script |
 | `tests/project-types.test.ts` | 25 | **Improvement 2**: project type detection for 8 real-style requests; the AI’s guess alone never decides; each type’s checklist; app and store questions; switching type keeps confirmed items; 8 business types; no false matches |
 | `tests/privacy.test.ts` | 28 | **Improvement 3**: 15 kinds of personal detail found; 7 normal project details left alone (amounts, dates, order numbers, business names, Instagram handles); nothing personal left in what is sent; same detail → same placeholder; un-hide; masked questions; the quote check works on masked text and maps back exactly; replies use the same table |
 | `tests/thread.test.ts` | 10 | **Improvement 1**: reading dates, amounts and pages; comparing by value; repeat → nothing changes; deliberate change → applied and reversible; conflict → brief waits and a question is asked; adding a page is a visible change; undo restores exactly; history order; answering an open question; the clash question disappears once a budget is given and a conflict question comes first |
@@ -95,3 +95,23 @@ Run in a browser on https://briefready-dusky-six.vercel.app/ right after the Rou
 | Bad input on the live API | empty 400, 6,000 characters 413, malformed JSON 400, unknown decision 400, emoji-only 200 |
 
 **Found in these live checks and fixed the same day** (each now a test): gym members who “book classes” got coaching questions; the clash question quoted the vague word “somehow” as a feature and stayed after the client gave a budget; a conflict question didn’t come first; the booking payment question mentioned GST invoices. We also measured colour contrast and darkened two colours (see [RESPONSIBLE_DESIGN.md](RESPONSIBLE_DESIGN.md)).
+
+**Re-checked on the live site after those fixes were deployed** (commit `2e906f2`, real Gemini): the Gym app sample now gets the app checklist and no coaching questions; the bakery clash question reads “…the deadline, or all the features you asked for?” (no vague word quoted) and is gone once the client’s reply gives a budget; the darker colours are live. Answers took about 6 s.
+
+## Odd-input review (final pass, local production build)
+
+A last pass as a first-time user, typing things a real user might paste:
+
+| Input | What happened |
+|---|---|
+| Gujarati script (“મને મારી દુકાન માટે વેબસાઇટ જોઈએ છે, જલ્દી. બજેટ ₹20,000.”) | No errors; budget found. “જલ્દી” (quickly) was not flagged, so we added a notice that our own checks read English and Hinglish only |
+| Hindi script | Same as Gujarati; same notice |
+| Only numbers (“12345 67890 2026”) | No errors; everything Missing. We added a notice that no words were found |
+| HTML tags (`<script>alert(1)</script>…`) | Shown as plain text, nothing ran (no pop-up) |
+| 5,000 characters (the limit) | Analysed with no errors |
+| One word (“website”) | Analysed; “website” Confirmed, all 12 decisions Missing, as expected |
+| A link (“a site like https://www.zomato.com/”) | Analysed; deadline and budget found |
+| A reply of only spaces | “Update the brief” stays disabled |
+| A reply of only “ok” | Accepted; “Nothing in this reply answered a checklist question clearly” |
+
+No page errors or console errors in any of these.

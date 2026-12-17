@@ -52,6 +52,7 @@ Round 3 was about finishing the product: delivering the three improvements we co
 - Drafts are versioned; a broken saved draft is detected and the app starts fresh with a notice; a refresh keeps replies and choices.
 - Inline “Sure?” confirmations instead of browser pop-ups (which can be blocked or missed).
 - Server routes catch unexpected errors and answer with a clear JSON message.
+- Honest notices when a request has no words at all (only numbers), or is mostly in Gujarati or Hindi script, which our own checks can’t read yet (found in a final review with odd inputs: Gujarati, Hindi, numbers only, HTML tags, 5,000 characters, a link, one word, a reply of only “ok”; none crashed).
 
 ## Easier to use without a walkthrough
 
@@ -73,6 +74,6 @@ Round 3 was about finishing the product: delivering the three improvements we co
 
 ## Testing added
 
-- Unit tests: 38 → **101** (new files for each improvement).
+- Unit tests: 38 → **104** (new files for each improvement).
 - **22 end-to-end tests** in a real browser (including an accessibility check), now part of CI.
 - Evaluation: 7 → **9** requests.

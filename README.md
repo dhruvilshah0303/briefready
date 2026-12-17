@@ -22,7 +22,7 @@ Our one rule: **quote it or ask it.** If a detail can’t be quoted from the cli
 
 | # | Improvement | What it changes for the user | Where |
 |---|---|---|---|
-| 1 | **Client-Reply Round Trip v2** | A client reply can now *change* or *contradict* something already confirmed, and BriefReady catches it. Dates, amounts and pages are compared by our code. A deliberate change (“postpone… 28 January instead”) is applied and can be reversed; a contradiction without such words becomes a **Conflict**: both quotes side by side, the brief waits, and the first question asks which one stands. Each decision has a history, answered words are highlighted in the reply, and any reply can be undone. | `src/lib/thread.ts`, `src/lib/facts.ts`, `src/components/ReplyTab.tsx`, `ChoiceCard.tsx` · tests: `tests/thread.test.ts`, `e2e/round3.spec.ts` |
+| 1 | **Client-Reply Round Trip v2** | A client reply can now *change* or *contradict* something already confirmed, and BriefReady catches it. Dates, amounts and pages are compared by our code. A deliberate change (“postpone… 15 February instead”) is applied and can be reversed; a contradiction without such words becomes a **Conflict**: both quotes side by side, the brief waits, and the first question asks which one stands. Each decision has a history, answered words are highlighted in the reply, and any reply can be undone. | `src/lib/thread.ts`, `src/lib/facts.ts`, `src/components/ReplyTab.tsx`, `ChoiceCard.tsx` · tests: `tests/thread.test.ts`, `e2e/round3.spec.ts` |
 | 2 | **Checklists for each project type + more business types** | BriefReady picks the project type (website, mobile app, online store, booking system) **from the client’s words** (the AI only breaks ties) and uses that type’s checklist: an app is asked about Android/iOS, login, admin panel and notifications; a store about products, payments and GST, shipping and returns; a booking system about slots, reminders and cancellations. The user can switch the type and everything recalculates without losing anything. Business-type questions grew from 3 to 8 kinds of business. | `src/lib/checklist.ts`, `src/lib/business.ts` · tests: `tests/project-types.test.ts`, `e2e/round3.spec.ts` |
 | 3 | **Privacy Shield** | Phone numbers, emails, UPI IDs, Aadhaar, PAN, GST numbers, PIN codes, addresses and names are found **in the browser** and replaced with placeholders such as `[PHONE 1]` before anything is sent. The AI only sees placeholders. The user’s screen shows the real details (marked 🔒), the quote check still works, and the user can see exactly what will be sent and un-hide anything that isn’t personal. | `src/lib/privacy.ts`, `src/lib/shield.ts`, `src/components/PrivacyPreview.tsx` · tests: `tests/privacy.test.ts`, `e2e/round3.spec.ts` (checks the network traffic) |
 
@@ -102,7 +102,7 @@ Without a key the app works fully in **rule-only mode** and says so on screen. W
 |---|---|
 | `npm run dev` | Development server on http://localhost:3000 |
 | `npm run build` then `npm start` | Production build and server |
-| `npm test` | 101 unit tests (Vitest) |
+| `npm test` | 104 unit tests (Vitest) |
 | `npm run eval` | Runs the 6 samples + 3 real tester requests; fails if any Confirmed item lacks a verified quote |
 | `npm run typecheck` | TypeScript check |
 | `npx playwright install chromium` then `npm run test:e2e` | 22 end-to-end tests of the main journeys in a real browser, including an axe accessibility check (needs `npm run build` first) |

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { addedFacts, locateQuotes, verifyItem } from "@/lib/verify";
 import { findFacts, findVague, stripVague } from "@/lib/rules";
-import { analyze, recompute } from "@/lib/analyze";
+import { analyze, inputNotices, recompute } from "@/lib/analyze";
 import { SAMPLES } from "@/lib/samples";
 import type { Item } from "@/lib/types";
 import type { AiResult, Extractor } from "@/lib/ai";
@@ -346,5 +346,19 @@ describe("full pipeline", () => {
       }),
     });
     expect(a.items.find((i) => i.title === "Budget ₹1 lakh")!.label).toBe("unclear");
+  });
+});
+
+describe("input notices", () => {
+  it("says so when the request has no words", () => {
+    expect(inputNotices("12345 67890 2026")[0]).toMatch(/couldn’t find any words/);
+  });
+  it("says so when the request is mostly in another script", () => {
+    expect(inputNotices("મને મારી દુકાન માટે વેબસાઇટ જોઈએ છે, જલ્દી.")[0]).toMatch(/not in English letters/);
+    expect(inputNotices("मुझे वेबसाइट चाहिए")[0]).toMatch(/not in English letters/);
+  });
+  it("stays quiet for English and Hinglish", () => {
+    expect(inputNotices("Build a modern website quickly.")).toEqual([]);
+    expect(inputNotices("Ek simple site chahiye, jaldi. Budget ₹10k.")).toEqual([]);
   });
 });

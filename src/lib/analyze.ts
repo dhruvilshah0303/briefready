@@ -112,6 +112,19 @@ export function recompute(request: string, itemsIn: Item[], type: ProjectType = 
   };
 }
 
+/** Honest notices about input our rule checks can't read well. */
+export function inputNotices(text: string): string[] {
+  const letters = text.match(/\p{L}/gu) ?? [];
+  if (letters.length === 0) {
+    return ["We couldn’t find any words in this request (only numbers or symbols), so everything is listed as Missing. Paste the client’s message as they wrote it."];
+  }
+  const latin = letters.filter((c) => /\p{Script=Latin}/u.test(c)).length;
+  if (latin / letters.length < 0.6) {
+    return ["Most of this request is not in English letters (for example Gujarati or Hindi script). Our own checks read English and Hinglish, so fewer details may be found; the AI can still read it. Typing it in English letters works best."];
+  }
+  return [];
+}
+
 export interface AnalyzeOptions {
   extractor: Extractor | null;
 }
@@ -163,6 +176,8 @@ export async function analyze(raw: string, opts: AnalyzeOptions): Promise<Analys
   } else {
     warnings.push("Limited analysis: no AI key is set, so only our rule checks ran.");
   }
+
+  warnings.push(...inputNotices(request));
 
   // Improvement 2: the checklist depends on the project type, chosen by our code from the client's words.
   const { type: projectType, quote: projectTypeQuote } = detectProjectType(request, aiType);
