@@ -73,9 +73,9 @@ Our one rule: **quote it or ask it.** If a detail can’t be quoted from the cli
 
 **Brief and questions**
 - Brief built only from Confirmed items; everything else “To be confirmed”; conflicts shown until resolved
-- Editable fields (tagged), deliverables checklist, Copy, Download .md, Print / save as PDF
+- Editable fields (tagged), deliverables checklist; Copy brief, Download .md and **Save as PDF** (with a title, the date and the open questions) at the top of the Brief tab
 - **Share link:** a read-only copy of the brief and its open questions. The brief travels inside the link (after “#”), so nothing is stored on a server
-- Ranked questions with grey example answers; reorder, edit, remove; copy as one ready-to-send message
+- Ranked questions with grey example answers; reorder, edit, remove or **add your own**; copy as one ready-to-send message
 
 **Client replies (Round Trip v2)**
 - Paste a reply (or try one of 3 sample replies); the same Privacy Shield and quote check run on it
@@ -114,7 +114,7 @@ Without a key the app works fully in **rule-only mode** and says so on screen. W
 | `npm run lint` | Biome linter, including its accessibility rules (must report nothing) |
 | `npm run eval` | Runs the 6 samples + 3 real tester requests; fails if any Confirmed item lacks a verified quote |
 | `npm run typecheck` | TypeScript check |
-| `npx playwright install chromium` then `npm run test:e2e` | 25 end-to-end tests of the main journeys in a real browser, including an axe accessibility check (needs `npm run build` first) |
+| `npx playwright install chromium` then `npm run test:e2e` | 26 end-to-end tests of the main journeys in a real browser, including an axe accessibility check (needs `npm run build` first) |
 
 Environment variables (all optional, see `.env.example`): `GEMINI_API_KEY`, `GEMINI_MODEL` (default `gemini-3.5-flash-lite`), `GEMINI_FALLBACK_MODEL` (default `gemini-3.8-flash`), `GEMINI_TIMEOUT_MS` (default 12000), `GEMINI_TEMPERATURE`.
 
@@ -162,6 +162,7 @@ Our own data (written by us): the vague-word list, the checklists for 4 project 
 
 ## Privacy, security and human oversight
 
+- **Data handling in plain words:** the first screen explains what stays in the browser, what is sent and what is stored; the full page is `/privacy` (*How BriefReady handles your data*).
 - **Privacy Shield:** personal details are replaced with placeholders in the browser before sending; the server and the AI never receive them (checked by an end-to-end test that reads the network traffic).
 - **No accounts, no database.** Requests are processed in memory and never stored or logged by BriefReady. Drafts stay in the user’s browser; *New request* clears them.
 - **Gemini free tier:** Google may use submitted text to improve its products. The app says this on screen.

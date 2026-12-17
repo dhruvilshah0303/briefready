@@ -19,6 +19,7 @@ export function BriefTab({
   onCopy,
   onDownload,
   onShare,
+  openQuestions = [],
 }: {
   brief: Brief;
   overrides: Record<string, string>;
@@ -28,6 +29,7 @@ export function BriefTab({
   onCopy: () => void;
   onDownload: () => void;
   onShare: () => void;
+  openQuestions?: string[];
 }) {
   const [editing, setEditing] = useState<string | null>(null);
   const [draft, setDraft] = useState("");
@@ -43,11 +45,19 @@ export function BriefTab({
           <Button variant="primary" onClick={onCopy}>Copy brief</Button>
           <Button onClick={onShare}>Copy a share link</Button>
           <Button onClick={onDownload}>Download .md</Button>
-          <Button onClick={() => window.print()}>Print / save as PDF</Button>
+          <Button onClick={() => window.print()} title="Opens your browser’s print window. Choose “Save as PDF” as the printer.">Save as PDF</Button>
         </div>
         <p className="mt-2 text-xs text-muted">
           Send it to your designer or team: <b>Copy brief</b> pastes as text anywhere; a <b>share link</b> opens a read-only copy with the open
-          questions (the brief travels inside the link; nothing is stored on a server).
+          questions (the brief travels inside the link; nothing is stored on a server). <b>Save as PDF</b> opens the print window: choose “Save as
+          PDF” to get a clean one-page brief.
+        </p>
+      </div>
+      <div className="print-only mb-3">
+        <p className="text-xs font-bold uppercase tracking-widest text-teal">Project brief · draft</p>
+        <p className="text-xs text-muted">
+          Made with BriefReady on {new Date().toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" })}. Filled lines quote the
+          client or say who added them; “To be confirmed” means nobody has decided yet.
         </p>
       </div>
       <div className="overflow-hidden rounded-lg border border-line bg-white">
@@ -149,6 +159,17 @@ export function BriefTab({
       </form>
 
 
+      {openQuestions.length > 0 && (
+        <section className="print-only mt-5">
+          <h3 className="mb-2 font-serif text-base font-semibold text-teal">Questions still open with the client</h3>
+          <ol className="list-decimal space-y-1 pl-5 text-sm">
+            {openQuestions.map((q, n) => (
+              // biome-ignore lint/suspicious/noArrayIndexKey: a printed list in a fixed order
+              <li key={n}>{q}</li>
+            ))}
+          </ol>
+        </section>
+      )}
     </div>
   );
 }

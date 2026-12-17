@@ -1,6 +1,6 @@
 # User testing
 
-> **Status:** 4 real sessions done: 3 in Round 2 (10–11 Dec 2026) with small business owners, and 1 in Round 3 (17 Dec 2026) with a freelance web developer. Feedback below is as written down during each session.
+> **Status:** 4 real sessions done: 3 in Round 2 (10–11 Dec 2026) with small business owners, and 2 in Round 3 (17 Dec 2026) with freelancers (a web developer and a UI/UX designer). Feedback below is as written down during each session.
 
 ## Who
 
@@ -133,3 +133,37 @@ Run by Hetavi with the [session guide](USER_TEST_GUIDE.md) on the live site. Not
 | (Task 5) Undo could be more visible | “↶ Undo this reply” now sits next to “What changed after reply N”, as well as under each reply |
 
 Each change is covered by an end-to-end test (“Changes from Round 3 user testing (session 1)”).
+
+### Round 3 session 2: freelance UI/UX designer (about 1 year), 17 Dec 2026, laptop
+
+A different person from session 1, using the same [session guide](USER_TEST_GUIDE.md) on the live site (the version before the session 1 changes were deployed). Answers as written down during the session.
+
+| Task | Result | Notes |
+|---|---|---|
+| 1 Analyse a client message | Worked | Helped identify the client’s main requirements and unclear points |
+| 2 Privacy Shield | Worked | Understood the privacy information and found it reassuring |
+| 3 Prepare questions | Worked | Useful, but a few could be more specific |
+| 4 Add client replies | **Needed slight help** | Understanding the difference between Changed and Conflict took some time |
+| 5 Undo a reply | Worked | Helpful, though it could be easier to locate |
+| 6 Share the brief | Worked | Copying the brief was simple and saved time |
+
+**Rating: 4/5.** *“Clients sometimes have an idea in mind but cannot explain it properly. This tool helps organise their thoughts and gives us a better understanding before starting the actual work.”*
+**Would use it for a real client message: yes.** *“I would definitely consider using it, especially for new clients. It could help avoid misunderstandings and save time during the initial discussion.”*
+**Most confusing:** *“The Changed and Conflict section was slightly confusing. I think adding a small example or tooltip explaining both terms would make the experience smoother.”*
+**Most useful:** *“The way BriefReady converts an unorganised client message into a structured brief. The missing information section is particularly helpful because it highlights what still needs to be discussed.”*
+**Felt safe pasting a real client message:** *“Yes, to some extent. The Privacy Shield makes the tool feel more trustworthy. However, I would prefer to know exactly how client information is handled before using it for confidential projects.”*
+
+**Their suggestions, and what we changed the same day:**
+
+| Suggestion | What we changed |
+|---|---|
+| Add examples to explain Changed and Conflict | The Client reply tab now shows a small card for each of ↻ Changed, ⚠ Conflict and − Removed, each with a real example (“let’s make it 15 February instead” vs a plain “budget is ₹18,000”) |
+| Improve the visibility of important buttons | “Copy questions as a message” moved to the top of the Questions tab (like Copy brief on the Brief tab after session 1) |
+| Allow users to customise the suggested questions | Editing, reordering and removing already existed; now there is also **+ Add your own question**, tagged “Added by you” and included in the copied message |
+| Download the final brief as a PDF | The button is now called **Save as PDF**; the saved PDF has a title, the date and the open questions, without buttons or the side panel |
+| More detailed privacy and data-handling information | A new page, **How BriefReady handles your data** (linked before pasting and in the footer): what the Shield hides and can miss, what our server, Google’s Gemini and your browser each receive and keep, share links, and tips for confidential projects |
+| (Task 3) A few questions could be more specific | Noted for the roadmap; the business-type questions are the first step |
+
+**What both Round 3 sessions agree on:** both freelancers rated it 4/5 and would use it on real client messages; both found separating confirmed from missing the most useful part; both were confused at first by Changed vs Conflict and wanted to know exactly how client data is handled. Those two points got the most changes.
+
+Each change is covered by an end-to-end test (“Changes from Round 3 user testing (session 2)”).

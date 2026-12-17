@@ -172,3 +172,40 @@ test.describe("Changes from Round 3 user testing (session 1)", () => {
     await expect(page.getByRole("region", { name: "Replies so far" })).toHaveCount(0);
   });
 });
+
+test.describe("Changes from Round 3 user testing (session 2)", () => {
+  test("examples for Changed/Conflict, own questions, Save as PDF, full data-handling page", async ({ page, context }) => {
+    await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+    await fresh(page);
+    await analyse(page, REQUEST);
+
+    // own question goes first and is part of the copied message
+    await page.getByRole("tab", { name: /Questions/ }).click();
+    await page.getByRole("button", { name: "+ Add your own question" }).click();
+    await page.getByLabel(/Your question/).fill("Which colours and fonts does your brand already use?");
+    await page.getByRole("button", { name: "Add", exact: true }).click();
+    await expect(page.getByText("Added by you")).toBeVisible();
+    await page.getByRole("button", { name: /questions as a message/ }).click();
+    expect(await page.evaluate(() => navigator.clipboard.readText())).toContain("1. Which colours and fonts does your brand already use?");
+
+    // a clearly named PDF option; the printed copy has a title and the open questions
+    await page.getByRole("tab", { name: /Brief/ }).click();
+    await expect(page.getByRole("button", { name: "Save as PDF" })).toBeVisible();
+    await expect(page.getByText("Project brief · draft")).toBeHidden();
+    await page.emulateMedia({ media: "print" });
+    await expect(page.getByText("Project brief · draft")).toBeVisible();
+    await expect(page.getByText("Which colours and fonts does your brand already use?")).toBeVisible();
+    await page.emulateMedia({ media: "screen" });
+
+    // examples beside the terms
+    await page.getByRole("tab", { name: /Client reply/ }).click();
+    const note = page.getByRole("note", { name: "What Changed, Conflict and Removed mean" });
+    await expect(note).toContainText("15 February instead");
+    await expect(note).toContainText("budget is ₹18,000");
+
+    // detailed data handling
+    await page.goto("/privacy");
+    await expect(page.getByRole("heading", { name: "How BriefReady handles your data" })).toBeVisible();
+    await expect(page.getByText("It can miss things:")).toBeVisible();
+  });
+});

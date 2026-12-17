@@ -5,11 +5,11 @@ We test BriefReady at four levels. Everything except the live checks runs automa
 | Level | What | How many | Command |
 |---|---|---|---|
 | Unit tests | The engine: quote check, rules, checklists, questions, brief, Privacy Shield, reply thread, share links, saved drafts, and the Gemini and network calls (with a fake network) | **142**, covering **94%** of the lines in `src/lib` | `npm test` (`npm run test:coverage` for coverage) |
-| End-to-end tests | The main journeys in a real browser against a production build, with no AI key (rule-only mode), plus an automated accessibility check | **25** (24 desktop + 1 phone) | `npm run build && npm run test:e2e` |
+| End-to-end tests | The main journeys in a real browser against a production build, with no AI key (rule-only mode), plus an automated accessibility check | **26** (25 desktop + 1 phone) | `npm run build && npm run test:e2e` |
 | Evaluation | 6 sample requests + 3 real requests from user testing; fails if any Confirmed item lacks a verified quote | 9 requests, result **0** | `npm run eval` |
 | Live checks | The deployed site with the real Gemini model | see below | by hand / browser |
 
-Real users: 3 sessions with small business owners in Round 2 and 1 session with a freelance web developer in Round 3 (rated 4/5, would use it), each followed by fixes the same day. See [USER_TESTING.md](USER_TESTING.md).
+Real users: 3 sessions with small business owners in Round 2 and 2 sessions with freelancers in Round 3 (a web developer and a UI/UX designer, both rated 4/5 and would use it), each followed by fixes the same day. See [USER_TESTING.md](USER_TESTING.md).
 
 ## Unit tests (142)
 
@@ -25,13 +25,13 @@ Real users: 3 sessions with small business owners in Round 2 and 1 session with 
 | `tests/share.test.ts` | 3 | Share links: a brief round-trips (including Hindi script and ₹), the link is URL-safe and compressed, a broken or cut-short link is refused |
 | `tests/draft.test.ts` | 2 | The saved draft: older drafts get new fields filled in; broken JSON, old versions and hand-edited drafts are ignored |
 
-## End-to-end tests (25)
+## End-to-end tests (26)
 
 Run in Chromium with Playwright against `next start`. No AI key, so they also prove the product works when the AI is unavailable.
 
 | Journey | Checks |
 |---|---|
-| Round 3 user-test changes | The privacy explanation is on the first screen; Copy brief is above the brief; the question-editing hint is shown; the Changed card explains itself; “Undo this reply” in What changed works |
+| Round 3 user-test changes | Session 1: the privacy explanation is on the first screen; Copy brief is above the brief; the question-editing hint is shown; the Changed card explains itself; “Undo this reply” in What changed works. Session 2: your own question goes first and into the copied message; Save as PDF prints a title and the open questions; the Changed/Conflict/Removed examples are shown; the data-handling page opens |
 | Share link | “Copy a share link” → opening it shows the brief read-only, with “To be confirmed” rows and the open questions; **the brief is never in any request the browser makes** (it lives after “#”); a cut-short link says so |
 | Main journey | Sample → analyse → checklist and clash visible → click a highlighted phrase → brief “To be confirmed” → copy brief → questions (clash first) → copy questions (clipboard content checked) → client reply → brief shows the reply’s values, tagged “from client reply 1” |
 | Quote check tester | “Made-up words” is rejected on screen |
@@ -40,7 +40,7 @@ Run in Chromium with Playwright against `next start`. No AI key, so they also pr
 | Round Trip v2 | A change (“postpone… instead”) is applied, a different budget becomes a conflict; the brief shows the conflict; the first question asks which one stands; choosing in Review fills the brief; “Use this instead” reverses the change; history; highlighted reply words; undo restores the brief; the same reply can’t be added twice; a reply that drops an agreed item (“we don’t need home delivery any more”) shows a **Removed** card and “Not needed: Home delivery” in the brief, and “Use this instead” keeps it |
 | Project types | An Android app request uses the app checklist and shows the client’s words; no website wording in questions; switching to Online store shows shipping; salon request gets salon questions |
 | Reliability | Empty and blank input can’t be sent (button and Ctrl+Enter); a double click sends one request; refresh keeps the draft, replies and conflicts; a server error (HTML 500) shows a clear message and keeps the text; offline shows a clear message; rate limit (429) shows the server’s message; a broken saved draft starts fresh; New request asks first; the API rejects empty (400), too long (413), malformed JSON (400) and unknown decisions (400) and accepts emoji-only text; unknown pages show a friendly 404 |
-| Accessibility | **axe-core** (WCAG 2.1 A + AA rules) on the input screen, Review, Brief, Questions and the reply view with a conflict: no serious or critical problems allowed |
+| Accessibility | **axe-core** (WCAG 2.1 A + AA rules) on the input screen, Review, Brief, Questions, the reply view with a conflict and the data-handling page: no serious or critical problems allowed |
 | Phone (Pixel 7 size) | Sample → analyse → all four tabs reachable; nothing wider than the screen |
 
 ## Evaluation (`npm run eval`, rule-only)

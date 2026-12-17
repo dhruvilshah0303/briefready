@@ -102,13 +102,22 @@ export function ReplyTab({
     <div>
       <p className="mb-3 text-sm text-muted">
         Sent the questions and got an answer? Paste the client’s reply. It goes through the same quote check: only words really in the reply
-        can confirm anything. Dates, amounts, pages and app platforms are compared with what was agreed before, so a change never slips in unseen:
-        <span className="mt-1 block">
-          <b className="text-teal">↻ Changed</b>: the client says it’s a change (“instead”, “postpone”), so the new answer is used ·{" "}
-          <b className="text-orange">⚠ Conflict</b>: two answers disagree and the client didn’t say which is new, so you choose ·{" "}
-          <b className="text-teal">− Removed</b>: the client no longer needs something.
-        </span>
+        can confirm anything. Dates, amounts, pages and app platforms are compared with what was agreed before, so a change never slips in unseen.
       </p>
+      <div className="mb-3 grid gap-2 text-xs sm:grid-cols-3" role="note" aria-label="What Changed, Conflict and Removed mean">
+        <div className="rounded-lg border border-line border-l-4 border-l-teal bg-white p-2">
+          <b className="text-teal">↻ Changed</b>: the client says it’s a change, so the new answer is used (you can switch back).
+          <span className="mt-1 block text-muted">e.g. earlier “live by 28 December”, now “let’s make it 15 February <b>instead</b>”</span>
+        </div>
+        <div className="rounded-lg border border-line border-l-4 border-l-orange bg-white p-2">
+          <b className="text-orange">⚠ Conflict</b>: two answers disagree and the client didn’t say which is new, so you choose.
+          <span className="mt-1 block text-muted">e.g. earlier “budget around ₹15,000”, now just “budget is ₹18,000”</span>
+        </div>
+        <div className="rounded-lg border border-line border-l-4 border-l-teal bg-white p-2">
+          <b className="text-teal">− Removed</b>: the client no longer needs something agreed earlier.
+          <span className="mt-1 block text-muted">e.g. “we don’t need home delivery any more”</span>
+        </div>
+      </div>
 
       {last && (
         <section className="mb-4 rounded-lg border border-ok bg-ok-bg/50 p-3" aria-label="What changed">

@@ -93,7 +93,10 @@ export function PrivacyNote() {
     <footer className="no-print mx-auto mt-8 max-w-3xl text-center text-xs leading-5 text-muted">
       Personal details (phone numbers, emails, UPI IDs, names, addresses) are replaced with placeholders in your browser before anything is
       sent. The rest of the text goes to Google’s Gemini API for analysis and is not stored by BriefReady. On Gemini’s free tier, Google may
-      use submitted text to improve its products. Drafts are saved only in this browser.
+      use submitted text to improve its products. Drafts are saved only in this browser.{" "}
+      <a href="/privacy" className="font-semibold underline">
+        How we handle your data
+      </a>
       <br />
       BriefReady · Team Duo Dynamic · CodeEncoders India 2026
     </footer>

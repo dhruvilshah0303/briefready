@@ -57,9 +57,11 @@ mark { cursor: pointer; padding: 0 1px; border-radius: 2px; }
   * { scroll-behavior: auto !important; transition: none !important; animation: none !important; }
 }
 
+.print-only { display: none; }
 @media print {
   .no-print { display: none !important; }
-  body { background: white; }
+  .print-only { display: block !important; }
+  html, body { background: white !important; }
 }
 
 /* Privacy Shield: a personal detail that was hidden from the AI (Round 3, Improvement 3). */

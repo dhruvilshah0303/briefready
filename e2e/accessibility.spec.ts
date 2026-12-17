@@ -21,4 +21,6 @@ test("input screen, results tabs and the reply view pass axe (WCAG 2.1 AA, serio
   await check(page, "questions");
   await sendReply(page, "Budget is ₹25,000.");
   await check(page, "reply with a conflict");
+  await page.goto("/privacy");
+  await check(page, "privacy page");
 });

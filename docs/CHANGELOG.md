@@ -75,7 +75,7 @@ Round 3 was about finishing the product: delivering the three improvements we co
 ## Testing added
 
 - Unit tests: 38 → **142** (new files for each improvement, for share links and drafts, and for the Gemini and network calls), covering 94% of the lines in `src/lib`.
-- **25 end-to-end tests** in a real browser (including an accessibility check), now part of CI.
+- **26 end-to-end tests** in a real browser (including an accessibility check), now part of CI.
 - A linter (Biome, with accessibility rules) and a coverage report in CI.
 - Evaluation: 7 → **9** requests.
 
@@ -93,3 +93,7 @@ We rated our own submission as a judge would and fixed what we could:
 ## Changed after Round 3 user testing (session 1, a freelance web developer, 17 Dec 2026)
 
 Rating 4/5, would use it. Every suggestion acted on the same day (details in [USER_TESTING.md](USER_TESTING.md)): clearer ↻ Changed / ⚠ Conflict / − Removed cards with one-line meanings; a key for the decision checklist; the question-editing tools pointed out; Copy brief and share link moved to the top of the Brief tab; a “what happens to my text” explanation before pasting; “Undo this reply” next to “What changed”.
+
+## Changed after Round 3 user testing (session 2, a freelance UI/UX designer, 17 Dec 2026)
+
+Rating 4/5, would use it. Examples beside ↻ Changed / ⚠ Conflict / − Removed; **+ Add your own question**; Copy questions moved to the top; **Save as PDF** with a title, the date and the open questions; a full **How BriefReady handles your data** page (also checked by axe).

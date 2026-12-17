@@ -27,7 +27,7 @@
 
 ## Planned vs actual
 
-In our Round 1 plan, Hetavi was going to build most of the frontend and run user testing with freelancers. In practice Dhruvil built most of the app, including the main screens, and Hetavi did the usability pass and the user-testing screenshots. We also planned a freelancer survey; we didn’t run it, so there are no survey results in this submission. Testing was done with 3 small business owners (the client side) in Round 2, and with one freelance web developer in Round 3.
+In our Round 1 plan, Hetavi was going to build most of the frontend and run user testing with freelancers. In practice Dhruvil built most of the app, including the main screens, and Hetavi did the usability pass and the user-testing screenshots. We also planned a freelancer survey; we didn’t run it, so there are no survey results in this submission. Testing was done with 3 small business owners (the client side) in Round 2, and with two freelancers in Round 3.
 
 ## AI assistance
 

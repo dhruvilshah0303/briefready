@@ -257,6 +257,12 @@ export default function Home() {
               <dd>Nothing, by us: no account, no database, no logs. On Gemini’s free tier, Google may use the text it receives to improve its products.</dd>
             </div>
           </dl>
+          <p className="mt-2 text-xs">
+            <a href="/privacy" className="font-semibold text-teal underline">
+              Full details: how BriefReady handles your data
+            </a>{" "}
+            (what the Shield can miss, share links, tips for confidential projects).
+          </p>
         </details>
         {notice && (
           <p className="mt-3 rounded bg-warn-bg px-3 py-2 text-sm text-warn" role="status">
@@ -479,6 +485,7 @@ export default function Home() {
                 }
                 onCopy={() => copy(currentBriefMd(), "Brief")}
                 onShare={shareLink}
+                openQuestions={questions.map((q) => q.text)}
                 onDownload={() => {
                   const blob = new Blob([currentBriefMd()], { type: "text/markdown" });
                   const url = URL.createObjectURL(blob);

@@ -149,4 +149,4 @@ Replies use the same table (so a phone number in the reply gets the same `[PHONE
 - **Saved drafts:** versioned; a broken or old draft is detected and the app starts fresh with a notice.
 - **Cold starts:** the page sends a cheap GET to the analysis routes when it opens, so the first real request is less likely to wait for a serverless cold start.
 - **Code checks:** a type check and a linter (Biome, including accessibility rules) must pass on every push.
-- **Tests:** 142 unit tests (94% of the lines in `src/lib`, including the Gemini call and the browser’s network calls with a fake network), 25 end-to-end tests in a real browser (including an axe accessibility check), and an evaluation script, all run on every push (details in [TESTING.md](TESTING.md)).
+- **Tests:** 142 unit tests (94% of the lines in `src/lib`, including the Gemini call and the browser’s network calls with a fake network), 26 end-to-end tests in a real browser (including an axe accessibility check), and an evaluation script, all run on every push (details in [TESTING.md](TESTING.md)).

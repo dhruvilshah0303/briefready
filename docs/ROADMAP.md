@@ -9,7 +9,7 @@ BriefReady works today for one freelancer and one client message at a time, with
 - Privacy Shield in the browser
 - Replies that drop something (“Not needed: …”) and app platforms compared by value
 - Read-only share links (the brief lives inside the link; no server storage)
-- 142 unit tests (94% line coverage of the engine), 25 end-to-end tests, linter and evaluation on every push
+- 142 unit tests (94% line coverage of the engine), 26 end-to-end tests, linter and evaluation on every push
 
 ## Next 1–2 months: make it a daily tool for freelancers
 | Feature | Why | Effort |
